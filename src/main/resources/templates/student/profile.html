@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Мой профиль</title></head>
+<body>
+<h2>Мой профиль</h2>
+<a href="/student/dashboard">← Назад</a> | <a href="/logout">Выйти</a>
+
+<hr/>
+<p><b>ФИО:</b> <span th:text="${student.fullName}"></span></p>
+<p><b>Email:</b> <span th:text="${student.email}"></span></p>
+<p><b>Группа:</b> <span th:text="${student.group?.name}"></span></p>
+
+<h3>Мои работы</h3>
+<div th:if="${submissions.empty}">Работ пока нет</div>
+<div th:each="s : ${submissions}">
+    <hr/>
+    <p><b th:text="${s.assignment.title}"></b>
+        — <span th:text="${s.assignment.subject}"></span></p>
+    <p>📅 Сдано: <span th:text="${#temporals.format(s.submittedAt, 'dd.MM.yyyy HH:mm')}"></span></p>
+    <p>🤖 AI оценка: <b th:text="${s.aiScore ?: 'Проверяется...'}"></b>/100</p>
+    <p>🔍 Написано ИИ: <span th:text="${s.aiWrittenPercent ?: '?'}"></span>%</p>
+    <p>💬 Отзыв AI: <span th:text="${s.aiFeedback ?: 'Ожидается...'}"></span></p>
+    <p>✅ Финальная оценка: <b th:text="${s.finalScore ?: 'Не выставлена'}"></b></p>
+</div>
+</body>
+</html>

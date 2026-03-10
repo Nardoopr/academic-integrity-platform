@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Студент</title></head>
+<body>
+<h2>Привет, <span th:text="${student.fullName}"></span>!</h2>
+<p>Группа: <span th:text="${student.group?.name}"></span></p>
+<a href="/student/profile">Мой профиль</a> |
+<a href="/logout">Выйти</a>
+
+<h3>Мои задания</h3>
+<div th:if="${assignments.empty}">Заданий пока нет</div>
+<div th:each="a : ${assignments}">
+    <p>📌 <b th:text="${a.title}"></b> — <span th:text="${a.subject}"></span>
+        (<span th:text="${a.type}"></span>)
+        <a th:href="@{/student/submit/{id}(id=${a.id})}">Выполнить</a>
+    </p>
+</div>
+</body>
+</html>

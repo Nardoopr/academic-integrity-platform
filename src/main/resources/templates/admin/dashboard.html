@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Админ</title></head>
+<body>
+<h2>Панель администратора</h2>
+<a href="/logout">Выйти</a>
+
+<p>Студентов: <b th:text="${studentCount}"></b> |
+    Преподавателей: <b th:text="${teacherCount}"></b></p>
+
+<h3>Создать группу</h3>
+<form method="post" action="/admin/group/create">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    <input type="text" name="name" placeholder="Например: ВТиПО-47" required/>
+    <button type="submit">Создать группу</button>
+</form>
+
+<h3>Создать преподавателя</h3>
+<form method="post" action="/admin/teacher/create">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    <input type="text" name="fullName" placeholder="ФИО" required/><br/>
+    <input type="email" name="email" placeholder="Email" required/><br/>
+    <input type="password" name="password" placeholder="Пароль" required/><br/>
+    <button type="submit">Создать преподавателя</button>
+</form>
+
+<h3>Все группы</h3>
+<div th:each="g : ${groups}">
+    <p>👥 <span th:text="${g.name}"></span></p>
+</div>
+</body>
+</html>
