@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+    Блок визуализации результатов ML-детекции.
+    Использование:
+        <div th:replace="~{fragments/ai-analysis :: card(submission=${s})}"></div>
+-->
+<div th:fragment="card(submission)" class="ai-analysis">
+    <div th:if="${submission.aiWrittenPercent == null}" class="alert alert-info mb-0">
+        <i class="bi bi-hourglass-split me-2"></i>
+        Работа ещё анализируется ML-моделью или анализ недоступен.
+    </div>
+
+    <div th:if="${submission.aiWrittenPercent != null}">
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label small text-muted mb-1">
+                    <i class="bi bi-robot me-1"></i>Вероятность AI
+                </label>
+                <div class="progress" style="height: 24px;">
+                    <div class="progress-bar"
+                         role="progressbar"
+                         th:classappend="${submission.aiWrittenPercent >= 70} ? 'bg-danger'
+                                       : (${submission.aiWrittenPercent >= 40} ? 'bg-warning text-dark' : 'bg-success')"
+                         th:style="'width:' + ${submission.aiWrittenPercent} + '%;'"
+                         th:text="${submission.aiWrittenPercent} + '%'">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small text-muted mb-1">
+                    <i class="bi bi-person-check me-1"></i>Authenticity score
+                </label>
+                <div class="progress" style="height: 24px;">
+                    <div class="progress-bar bg-primary"
+                         role="progressbar"
+                         th:style="'width:' + ${submission.aiScore ?: 0} + '%;'"
+                         th:text="${(submission.aiScore ?: 0) + '/100'}">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <dl class="row small mb-0">
+            <dt class="col-sm-3 text-muted">Общий отзыв</dt>
+            <dd class="col-sm-9" th:text="${submission.aiFeedback ?: '—'}">—</dd>
+
+            <dt class="col-sm-3 text-muted">Признаки AI</dt>
+            <dd class="col-sm-9" th:text="${submission.aiIndicators ?: '—'}">—</dd>
+
+            <dt class="col-sm-3 text-muted">Признаки человека</dt>
+            <dd class="col-sm-9" th:text="${submission.humanIndicators ?: '—'}">—</dd>
+
+            <dt class="col-sm-3 text-muted">Рекомендация</dt>
+            <dd class="col-sm-9" th:text="${submission.aiRecommendation ?: '—'}">—</dd>
+        </dl>
+    </div>
+</div>
+
+</body>
+</html>

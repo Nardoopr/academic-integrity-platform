@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Профиль преподавателя')}"></head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="auth-logo mx-auto">
+                        <i class="bi bi-mortarboard"></i>
+                    </div>
+                    <h5 class="fw-bold mb-1" th:text="${teacher.fullName}"></h5>
+                    <p class="text-muted small mb-3">Преподаватель</p>
+                    <ul class="list-unstyled small text-start mb-0">
+                        <li>
+                            <i class="bi bi-envelope me-2 text-muted"></i>
+                            <span th:text="${teacher.email}"></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-tools fs-1 text-muted mb-3"></i>
+                    <h5 class="fw-semibold">В обработке</h5>
+                    <p class="text-muted small mb-0">Раздел профиля в разработке.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="text-center text-muted small py-4">Academic Integrity Platform</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Преподаватель — Задания')}"></head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="mb-4">
+        <h3 class="fw-bold mb-1">Привет, <span th:text="${teacher.fullName}"></span>!</h3>
+        <p class="text-muted mb-0">Управление заданиями и проверка работ</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Форма создания задания -->
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-plus-circle me-2"></i>Создать задание
+                </div>
+                <div class="card-body">
+                    <div th:if="${teacherSubjects == null or teacherSubjects.isEmpty()}"
+                         class="alert alert-warning small">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        Вам не назначены дисциплины. Обратитесь к администратору.
+                    </div>
+                    <form method="post" action="/teacher/assignment/create"
+                          th:unless="${teacherSubjects == null or teacherSubjects.isEmpty()}">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Название</label>
+                            <input type="text" name="title" class="form-control"
+                                   placeholder="Например: Essay on Climate Change" required/>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Описание</label>
+                            <textarea name="description" class="form-control" rows="3"
+                                      placeholder="Инструкции для студентов..."></textarea>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col">
+                                <label class="form-label small text-muted">Группа</label>
+                                <select name="groupId" id="groupSelect" class="form-select" required>
+                                    <option th:each="g : ${groups}"
+                                            th:value="${g.id}"
+                                            th:text="${g.name}"></option>
+                                </select>
+                            </div>
+                            <div class="col">
+                                <label class="form-label small text-muted">Дисциплина</label>
+                                <select name="subjectId" id="subjectSelect" class="form-select" required>
+                                    <option value="">— выберите группу —</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Тип</label>
+                            <select name="type" class="form-select" required>
+                                <option value="ESSAY">Эссе</option>
+                                <option value="CODE">Код</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Дедлайн</label>
+                            <input type="datetime-local" name="deadline" class="form-control"/>
+                            <div class="form-text">Оставьте пустым — дедлайн через 7 дней</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-check2-circle me-1"></i>Создать задание
+                        </button>
+                    </form>
+
+                    <script th:inline="javascript">
+                        /*<![CDATA[*/
+                        (function(){
+                            const SUBJECTS_BY_GROUP = /*[(${subjectsByGroupJson})]*/ {};
+                            const groupSel = document.getElementById('groupSelect');
+                            const subjectSel = document.getElementById('subjectSelect');
+                            if (!groupSel || !subjectSel) return;
+                            function repop() {
+                                const list = SUBJECTS_BY_GROUP[groupSel.value] || [];
+                                subjectSel.innerHTML = '';
+                                if (list.length === 0) {
+                                    const o = document.createElement('option');
+                                    o.value = '';
+                                    o.textContent = '— у вас нет дисциплин в этой группе —';
+                                    o.disabled = true; o.selected = true;
+                                    subjectSel.appendChild(o);
+                                    return;
+                                }
+                                list.forEach(s => {
+                                    const o = document.createElement('option');
+                                    o.value = s.id;
+                                    o.textContent = s.name;
+                                    subjectSel.appendChild(o);
+                                });
+                            }
+                            groupSel.addEventListener('change', repop);
+                            repop();
+                        })();
+                        /*]]>*/
+                    </script>
+                </div>
+            </div>
+        </div>
+
+        <!-- Список заданий -->
+        <div class="col-lg-7">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-semibold mb-0">
+                    <i class="bi bi-journal-text me-2"></i>Мои задания
+                </h5>
+                <span class="text-muted small" th:text="${assignments.size()} + ' задани(й)'"></span>
+            </div>
+
+            <!-- Фильтры -->
+            <form method="get" action="/teacher/dashboard" class="card mb-3">
+                <div class="card-body py-2">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted mb-1">Группа</label>
+                            <select name="groupId" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <option value="">Все группы</option>
+                                <option th:each="g : ${groups}"
+                                        th:value="${g.id}"
+                                        th:text="${g.name}"
+                                        th:selected="${filterGroupId != null and filterGroupId == g.id}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted mb-1">Тип</label>
+                            <select name="type" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <option value="">Все типы</option>
+                                <option value="ESSAY" th:selected="${filterType == 'ESSAY'}">Эссе</option>
+                                <option value="CODE" th:selected="${filterType == 'CODE'}">Код</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted mb-1">Дедлайн от</label>
+                            <input type="date" name="fromDate" class="form-control form-control-sm"
+                                   th:value="${filterFromDate}"/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted mb-1">Дедлайн до</label>
+                            <input type="date" name="toDate" class="form-control form-control-sm"
+                                   th:value="${filterToDate}"/>
+                        </div>
+                        <div class="col-12 d-flex gap-2 mt-2">
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="bi bi-funnel me-1"></i>Применить
+                            </button>
+                            <a th:if="${filterGroupId != null or filterType != null or filterFromDate != null or filterToDate != null}"
+                               href="/teacher/dashboard" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-x-lg me-1"></i>Сбросить
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <div th:if="${assignments == null or assignments.empty}" class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>Заданий пока нет. Создайте первое слева.
+            </div>
+
+            <div class="card mb-3" th:each="a : ${assignments}"
+                 th:with="stats=${statsByAssignment != null ? statsByAssignment.get(a.id) : null}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                                <span class="badge rounded-pill"
+                                      th:classappend="${a.type.name() == 'ESSAY'} ? 'badge-type-essay' : 'badge-type-code'"
+                                      th:text="${a.type.name() == 'ESSAY'} ? 'Эссе' : 'Код'"></span>
+                                <span th:if="${stats != null and stats.expired}" class="badge bg-danger-subtle text-danger">
+                                    <i class="bi bi-clock-history me-1"></i>Дедлайн прошёл
+                                </span>
+                                <span th:if="${stats != null and stats.allDone}" class="badge bg-success-subtle text-success">
+                                    <i class="bi bi-check2-all me-1"></i>Все сдали
+                                </span>
+                            </div>
+                            <h6 class="fw-bold mb-1" th:text="${a.title}"></h6>
+                            <p class="small text-muted mb-2">
+                                <i class="bi bi-book me-1"></i><span th:text="${a.subject?.name ?: '—'}"></span>
+                                <span class="mx-2">&middot;</span>
+                                <i class="bi bi-people me-1"></i><span th:text="${a.group?.name}"></span>
+                                <span class="mx-2" th:if="${a.deadline != null}">&middot;</span>
+                                <i class="bi bi-clock me-1" th:if="${a.deadline != null}"></i>
+                                <span th:if="${a.deadline != null}"
+                                      th:text="${#temporals.format(a.deadline, 'dd.MM.yyyy')}"></span>
+                            </p>
+
+                            <div th:if="${stats != null}" class="d-flex gap-3 small flex-wrap">
+                                <span>
+                                    <i class="bi bi-people-fill me-1 text-muted"></i>
+                                    Сдали: <b th:text="${stats.submitted} + '/' + ${stats.total}"></b>
+                                </span>
+                                <span th:if="${stats.submitted > 0}">
+                                    <i class="bi bi-robot me-1 text-muted"></i>
+                                    Средний AI: <b th:text="${stats.aiAvg} + '%'"></b>
+                                </span>
+                                <span th:if="${stats.allDone}">
+                                    <i class="bi bi-exclamation-triangle me-1 text-warning"></i>
+                                    Высокий AI (≥70%): <b th:text="${stats.highAi}"></b>
+                                </span>
+                            </div>
+
+                            <div th:if="${stats != null and stats.total > 0}" class="progress mt-2" style="height: 6px;">
+                                <div class="progress-bar bg-success"
+                                     th:style="'width: ' + ${stats.submitted * 100 / stats.total} + '%'"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column gap-1 ms-2">
+                            <a th:href="@{/teacher/assignment/{id}/submissions(id=${a.id})}"
+                               class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-eye me-1"></i>Работы
+                            </a>
+                            <button type="button" class="btn btn-outline-secondary btn-sm"
+                                    data-bs-toggle="modal"
+                                    th:attr="data-bs-target='#editAssignment-' + ${a.id}"
+                                    title="Редактировать">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-sm"
+                                    data-bs-toggle="modal"
+                                    th:attr="data-bs-target='#deleteAssignment-' + ${a.id}"
+                                    title="Удалить">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assignment edit/delete modals -->
+    <div th:each="a : ${assignments}">
+        <div class="modal fade" th:id="'editAssignment-' + ${a.id}" tabindex="-1">
+            <div class="modal-dialog">
+                <form method="post" th:action="@{/teacher/assignment/{id}/update(id=${a.id})}" class="modal-content">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Редактировать задание</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-2">
+                            <label class="form-label small text-muted">Название</label>
+                            <input type="text" name="title" class="form-control" th:value="${a.title}" required maxlength="200"/>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small text-muted">Описание</label>
+                            <textarea name="description" class="form-control" rows="3" th:text="${a.description}"></textarea>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small text-muted">Дедлайн</label>
+                            <input type="datetime-local" name="deadline" class="form-control"
+                                   th:value="${a.deadline != null ? #temporals.format(a.deadline, 'yyyy-MM-dd''T''HH:mm') : ''}"/>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="modal fade" th:id="'deleteAssignment-' + ${a.id}" tabindex="-1">
+            <div class="modal-dialog">
+                <form method="post" th:action="@{/teacher/assignment/{id}/delete(id=${a.id})}" class="modal-content">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <div class="modal-header">
+                        <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Удалить задание?</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Задание <strong th:text="${a.title}"></strong> и все сдачи по нему будут удалены.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Удалить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="text-center text-muted small py-4">Academic Integrity Platform</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

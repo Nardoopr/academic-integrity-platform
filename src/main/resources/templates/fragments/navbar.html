@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-semibold" href="/">
+            <i class="bi bi-shield-check me-2"></i>Academic Integrity
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item" sec:authorize="hasRole('STUDENT')">
+                    <a class="nav-link" href="/student/dashboard">
+                        <i class="bi bi-grid me-1"></i>Мои задания
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('STUDENT')">
+                    <a class="nav-link" href="/student/grades">
+                        <i class="bi bi-graph-up me-1"></i>Успеваемость
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('STUDENT')">
+                    <a class="nav-link" href="/student/profile">
+                        <i class="bi bi-person me-1"></i>Мой профиль
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('TEACHER')">
+                    <a class="nav-link" href="/teacher/dashboard">
+                        <i class="bi bi-journal-text me-1"></i>Задания
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('TEACHER')">
+                    <a class="nav-link" href="/teacher/profile">
+                        <i class="bi bi-person me-1"></i>Профиль
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" href="/admin/dashboard">
+                        <i class="bi bi-gear me-1"></i>Администрирование
+                    </a>
+                </li>
+            </ul>
+            <ul class="navbar-nav align-items-lg-center">
+                <li class="nav-item me-lg-3" sec:authorize="isAuthenticated()">
+                    <span class="navbar-text text-white-50">
+                        <i class="bi bi-person-circle me-1"></i>
+                        <span sec:authentication="name">user@example.com</span>
+                    </span>
+                </li>
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <form method="post" action="/logout" class="d-inline">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button type="submit" class="btn btn-sm btn-outline-light">
+                            <i class="bi bi-box-arrow-right me-1"></i>Выйти
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<script th:inline="javascript">
+    document.querySelectorAll('#mainNav .nav-link').forEach(function(link) {
+        if (link.getAttribute('href') && window.location.pathname.startsWith(link.getAttribute('href'))) {
+            link.classList.add('active');
+        }
+    });
+</script>
+
+</body>
+</html>

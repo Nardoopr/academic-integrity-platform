@@ -26,8 +26,10 @@ public class Assignment {
     @Column(nullable = false)
     private AssignmentType type; // ESSAY или CODE
 
-    @Column(nullable = false)
-    private String subject; // дисциплина
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "subject_id")
+    @ToString.Exclude
+    private Subject subject; // дисциплина
 
     private LocalDateTime deadline;
 

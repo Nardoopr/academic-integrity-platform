@@ -1,0 +1,2607 @@
+             
+              ..    
+
+                               
+       
+
+                                        
+
+                                 
+6B06104 ­ «     » 
+
+                                      
+
+                                         , 2025
+              
+
+           ..    
+
+« »
+«  
+»  
+__________..., PhD  ..
+«___» ________ 2025 .
+
+                                
+
+       : «     
+               »
+
+6B06104 ­ «     » 
+                                
+
+:                 ..
+                  ..
+ :
+PhD,  .
+
+         , 2025
+                                                 
+
+............................................................................................................. 6
+1    ........................................................ 8
+1.1      ....................... 8
+1.2     ...................... 11
+1.3       ............ 14
+1.4      
+   ........................................................................ 17
+2     YOLOv8  
+    ................................. 21
+2.1        
+  .......................................................... 21
+2.2       
+.................................................................................................. 23
+2.3 Backend  Frontend     
+........................................................................................................ 24
+2.4 YOLOv8     
+  ......................................................... 26
+2.4.1 Dataset-    ......................... 31
+2.4.2    ­ batch size, epochs, learning rate........ 33
+2.4.3   ­ precision, recall, mAP, F1-score........................... 35
+2.4.4      .................... 39
+3     -
+   ............................................................ 41
+3.1      .......... 41
+3.2    ........................................................... 45
+3.3     .......................................... 51
+..................................................................................................... 55
+  ..................................................................... 56
+ A..................................................................................................... 58
+ B.................................................................................................... 61
+ ......................................................................................................
+                 ..     
+
+  
+    
+6B06104 ­ «     » 
+ 
+
+                                                                   
+                                                                    
+                                                                   ..., PhD  ..
+                                                                   ______________________
+                                                                   «___» ________ 20___ .
+
+                               
+                                          
+
+   , 4 , B057-6104-21-01 , 6B06104
+­ «     »  
+,  .
+1.   : «    
+    ».  -
+ 71-   «16»  2025 .
+2.      : 20  2025 .
+3.     (,  , 
+  ):
+
+       - Python Django framework;
+       - HTML5, CSS3;
+
+        - DjangoORM
+
+4.     :
+       -   ;
+       - -   ;
+       - ;
+       -  .
+
+5.    (, ,   ..):
+       - 9 ; 34 .
+
+6.    :
+       - Python Django URL: https://www.djangoproject.com/
+       - Django Rest Framework URL: https://django.fun/articles/tutorials/kratko-o-
+       django-rest-framework
+       - DjangoORM URL: https://docs.djangoproject.com/en/5.0/topics/db/queries/
+
+7.    (    
+)
+, ,                                                            , 
+                                     ,   
+                                        16.12.2024              
+                                        28.01.2025
+                                        10.03.2025                 
+
+                                        19.03.2025
+
+       ..                               10.04.2025
+                                        14.04.2025
+ 1.   
+
+       ..
+
+ 2.   
+
+  YOLOv8 ..
+
+ 
+
+ 
+
+ 
+
+
+
+ 3.    
+
+  ..
+
+ -
+
+ 
+
+       
+
+       ..
+
+  
+
+       ..
+
+8.    
+
+                                                                
+
+                                                                
+
+1                                                              16.01.2024 71- 
+
+2      23.01.2025  
+
+
+
+3     06.02.2025  
+
+ (1 )
+
+4   ,  31.03.2025  
+
+  (2, 3 )
+
+5     15.04.2025  
+
+                                                                   
+
+6   -  18.04.2025  
+
+                                                                  
+
+7   -                                                          04.05.2025 
+
+                                                                   
+
+8                                                                 
+
+    -                                                              
+
+ 
+
+9                                                                  
+
+  : «16»  2025 .
+
+                                                                ., PhD, 
+.
+                                                               -,  , 
+                                                             
+                                                                 ..
+ : 
+                                                                    -
+                                                             
+       
+
+           ,  
+          
+  .     ,  
+   ,  
+      . , 2023 
+      2.5  
+  ,      . 
+ 2019 ­ 2020  "Black Summer"  12 
+    , 3     .
+
+             .   
+   , 2023   
+810   .     
+. , 2024    294-  .  
+, ,      
+     .
+,         
+,         
+  .
+
+                (AI),
+ ,   (Computer Vision)   
+  . , -  
+ (US Forest Service)      
+  AI  .     IoT
+      
+.        
+ .
+
+        ,        
+   ,     
+   --    .  
+   ,   ,  -
+       
+.
+
+          ­     
+ ,   -   
+.       
+  ,    . 
+,    , , 
+  .
+
+              
+ ­      .    
+ .        
+    .   
+,        
+  .
+
+         ,   AI 
+        .
+,        
+     .    
+      
+95%-    .
+
+               
+.       
+YOLOv8       ,
+   Telegram  Email  
+  -  ­   
+   .
+
+            ,    
+     .  , 
+  ­       
+.
+
+          ­ YOLOv8  
+     
+ ,        
+,   , Telegram  Email 
+   - .
+
+         ­     
+ ,      -
+.
+
+         ­ YOLOv8    
+,  ,    , -
+       
+   .
+
+         ­   YOLOv8  
+  ,    . 
+     ,   , 
+    .   
+ ,      
+ .      
+  .
+
+         :
+       -        
+   ;
+       - YOLOv8     
+ ;
+       - Roboflow     
+;
+
+       - Django  -    MySQL 
+;
+
+       -      
+   ;
+
+       -       
+  ;
+
+       - Telegram  Email    ;
+       -        
+;
+       -     precision, recall, mAP, F1-score
+ ;
+       -      
+ .
+            .
+        ,   ,   
+      
+    .
+        , YOLOv8   , 
+       
+  ,  ,  
+   .
+        , -   , 
+,     ,    
+ ,      
+.
+1    
+
+1.1      
+
+          ,    
+       .
+   -    
+(FAO) 2022      340  
+   .    
+ .
+
+       :
+       -  -- 2019­2020  "Black Summer"  12,6
+   , 3     (WWF);
+       -  -- 2021  59,000   , 3  
+    (US Forest Service);
+       -  -- 2023    17    
+,         [8];
+             ,  
+       
+.
+       2021        
+. ,      
+.  ""   , 2021
+ 18      .   
+    ,  , -
+    [1].
+               
+  .
+
+ 1
+       
+
+                  2021    ()  
+
+                  18,000,000  ,  ,
+                              
+
+                  54,000        
+                  12,000       
+
+                               ,
+                                
+      8,000              ,
+                         
+
+      116,800 (2023 .)  ,  
+
+       ­   ,  [1]
+
+              
+.        
+ ,  116,800   ­  
+    .
+
+            
+  , 2023   810  
+, 116,800   .   2019  628
+   .  2024 
+        190-
+  [2].
+
+ 2
+2019­2024 .  
+
+                          ()
+
+2019  628               ~52,000
+
+2020  703               ~68,000
+                        ~70,000
+2021  710
+
+2022  770               ~88,500
+                        116,800
+2023  810
+
+2024  190               ~16,910
+
+       ­   ,  [2]
+
+             
+ .      
+ .       
+  ( 1).
+    1     
+
+         ­     . , 
+      .  ­ 
+  .
+
+         --      . :
+       - ;
+       -    ;
+       -  ;
+       -  ;
+       -      .
+        2023     
+  163,2   [3].  
+:
+
+ 3
+    
+
+      ( )
+
+     75.0
+
+     25.5
+
+     21.7
+
+  -  18.3
+
+     22.7
+
+     163.2
+
+ ­   ,  [3]
+            , 
+          --
+   .   ,  
+(YOLOv8),       
+  .      ,
+   .
+
+       1.2     
+
+           . , 
+  ,    
+        .
+       
+   .   
+      ()
+   .     
+   ,    ,
+      .
+
+            
+:
+
+       -    
+       -    
+       -    
+       -     - 
+       -     
+       ,      
+  ,    
+   .      
+,     .
+          US Forest Service (  )
+-         
+   . 2021   
+,        3 
+   .  , AI 
+ ,      
+ [12].
+       Thünen Institute -   
+ .    ,
+      
+  . 2019   
+,     96%-  
+ .
+        British Columbia Forest Service   
+,       
+ (GIS)   .     
+    .   , 
+  20%- .
+
+             
+. -     
+  2018­2020   700-  
+ , 50%-      
+  [4].
+
+ 4
+     
+
+             
+
+      3   2021
+
+     
+
+    96%   2019
+
+      
+
+     20%  , 2020
+
+     GIS-
+
+  
+
+     700+  2018-2020
+
+     , 50%-
+
+      
+
+   ­   ,  [4]
+
+       PEST-  ­    
+ .        
+       ­  (Political),
+ (Economic),  (Social)  
+(Technological) ­   .    
+       
+    .     
+        
+  ( 2).
+                                    2 PEST ­ 
+
+       PEST-      
+      
+.   ,     
+    :   
+,      , -
+    ­   
+  .
+
+          ,  
+   ,     
+  . ,   
+         
+ . ,       (,
+ 2023  116,800   )  .
+
+         ,    
+      
+ .  ,     
+      . 
+       
+  .
+
+             
+      .
+YOLOv8     , - 
+ (4K , , GPS, IoT   )
+    .  ,  
+    ,    
+.
+
+       , PEST-    
+        
+ .      ,
+        
+.
+
+         ,    
+  ­     . 
+     .  
+  ­     
+  .   ,   
+    ,     
+    .    -
+       
+   .
+
+       1.3       
+
+         ­    
+       . 
+  ,  ,  
+        
+      . 
+       
+    .   
+       
+    .
+
+             
+  -- Global Forest Watch (GFW)  ( 3). 
+ Landsat   ,   -
+      ,
+      
+  . GFW    
+    30     
+     .  , 
+      
+       .
+     : ,   
+  , -     
+    .
+                      C 3 Global Forest Watch (GFW) 
+
+           -- EOSDA Forest Monitoring ( 4). 
+ Sentinel-2  MODIS    
+       NDVI, EVI
+      ,  8­10
+   . EOSDA   ­ 
+   -  
+,        
+  .        
+        
+ .  ,       
+,      .
+
+                       C 4 EOSDA Forest Monitoring 
+
+           UN-REDD   
+      ( 5). 
+, ,      .
+  ­    ,
+      
+ . UN-REDD   ­ 
+      .
+,         
+   ,      
+.
+
+                                 5 UN-REDD 
+
+             
+    ,    
+   . ,    
+     ,  
+    .  ­   
+        
+ .  ,      
+  ,       
+      .
+
+                . 
+   (deep learning)    
+        
+     . YOLOv8  
+     (, , 
+,   )    . 
+       ,
+      .  ,
+        
+,      .
+
+           ­     
+       ,
+,  .  ,   
+ ,      
+ (,      
+  ).
+
+           ­   
+   ,   
+       
+.      
+       
+    .
+
+       1.4       
+  
+
+             
+-  ­     - 
+-  .    
+       
+    .   
+  ,     
+   . ,   
+,    .   
+     - ,
+    ­      
+.
+
+             
+    (  ),
+ ,   ,   
+    [5].
+
+ 5
+  :  
+
+/        
+
+()      ±10  ,      500­5000$,
+         ,           ,
+        4K           
+                   , 
+                    ­ 30­60 
+
+                   
+         300­1000
+        ²,          10­
+         ,
+        NASA/ESA   30  /,
+        
+                    >30%
+
+                       
+
+                   ,  1­3
+
+                   
+                                                10
+                                              000 , 
+                                               dataset 
+                         (>85% ),             ,  
+                                               
+
+ (Deep        /            (90%                GPU 
+learning)                precision),  ,
+                                              (, NVIDIA
+                         , real-time
+                                              RTX  3080/3090),
+
+                                                2­10
+
+                                              ,  
+
+ ­   ,  [5]
+
+              
+      .  
+  Faster R-CNN, EfficientDet, Mask R-CNN  YOLOv8
+  [6].
+
+ 6
+   
+
+                          
+
+YOLOv8          anchor-  FPS: 120+, mAP@0.5:  
+              free       0.75+,                
+                                               
+                         (<15 ms/inference)
+
+Faster R-CNN   ,         mAP@0.5: 0.78­0.85,   
+                                              (~5­15 FPS), inference
+                         , Precision:         : 200­500 ms,
+                         90%+                  GPU 
+
+EfficientDet                                   
+Mask R-CNN               (mAP@0.5: 0.72­      
+                         0.78), FP32: 40­60   
+                         FPS, 
+                                                (3­8 FPS),
+                                                ,
+                                              GPU 
+                          ,                   
+                         mAP@0.5: 0.80+, IoU
+                          
+                         
+
+ ­   ,  [6]
+        YOLOv8  ,     
+     , anchor-free  
+ ,       
+  .
+
+              
+ .     -  .
+     Django  .
+Django -- Python    -,  MVC- 
+MVT (Model­View­Template)   . 
+    ,   
+   .
+
+          ,   
+  MySQL  .    
+ ­   , , ,
+        
+.
+
+          HTML, CSS  JavaScript 
+ , Google Maps API    
+ .     
+        .
+ , Telegram Bot API    
+       [7].
+
+ 7
+    
+
+      
+
+    YOLOv8                  / , ,
+                            ,  
+
+    Django (Python)         API ,  ,
+    MySQL                   -
+
+                            , 
+                              
+
+    HTML, CSS, JS + Google    
+    Maps API                
+
+    Telegram Bot API          
+                             
+
+ ­   ,  [7]
+
+             
+  . YOLOv8 ­      
+  , Django ­    API 
+, MySQL ­      ,
+ -   Telegram API ­  
+    . 
+    ,  
+      
+.
+       2     YOLOV8
+    
+ 
+
+       2.1        
+  
+
+               
+      
+   -  . 
+   ,   
+      /
+  .    ,  
+    .    
+      
+.   ,     Django
+    YOLOv8  
+.      
+    ( 6):
+
+                               6 Django 
+         - Django - 
+     
+ .   MVT (Model­View­Template)
+[3]        ­ YOLOv8
+  .    
+  ,  ,  ,  
+       -
+    .    
+ ,    -   
+.
+
+            (User) - 
+Telegram     .   Django
+ , URL  (URL Dispatcher)  ,
+ View  . View --   
+    .   
+ -      .
+ ,      ,  
+YOLOv8    .
+
+       YOLOv8       
+,   , ,    , 
+       [15]. 
+  ,   
+     . YOLOv8 
+   ,  View 
+.
+
+       View        .
+ ­ Model  ,  MySQL [28] 
+.       ­ 
+,  ,    
+   .   
+         .
+
+         ­ View   Template  .
+Template ­ HTML, CSS  JavaScript   
+   .    
+Google Maps API      
+ .      
+,      . 
+,       
+   .
+
+           RESTful API  ,
+ request­processing­response   .
+     ,  
+    .   
+,      .
+ , YOLOv8   Django  
+        
+    .
+       2.2       
+
+
+              
+         .
+       MySQL .
+MySQL ­  ,    
+  ,     
+.     Python   Django -
+   ,    Django
+ORM (Object-Relational Mapping) ( 7)  . 
+ SQL   Python   
+     .
+
+                               7 ORM   
+
+             .
+ ­   ,  ,  
+,  ,    , -
+     .  
+  ForeignKey   , 
+   .
+
+       ,    (video_uploader_video) 
+ (video_uploader_customuser) ,   
+    video_uploader_videoanalysis
+ .    , YOLOv8 
+    detected_objects  
+ .  ,  GPS  (latitude,
+longitude),  (category)    (created_at) 
+ .
+
+          CustomUser  email  
+  ,  Profile     "
+"  .    OneToOne
+  CustomUser-  .   UX
+   .
+
+             
+   ( 8).  Entity Relationship Diagram
+(ERD)   , ,   
+   .
+
+                                 8   
+             , 
+ ,     
+      . 
+,     ,  
+      ­  
+     .
+           , 
+     .
+Django  MySQL      , 
+      .
+
+       2.3 Backend  Frontend     
+
+
+            
+   Backend ()  Frontend ()
+     .  
+Python  Django  ,  Frontend  HTML,
+CSS  JavaScript     .
+      ,  
+     .
+
+       Backend     . Django 
+MVC (Model-View-Controller)   MVT (Model-View-
+Template)  .  Model --   ,
+  , View -- -  ,
+  ,  Template --   
+    .   Backend-  
+ .
+
+       Frontend     
+ . HTML    , CSS
+   ,  JavaScript  
+     . JavaScript- AJAX
+      
+,  -    . 
+        
+  .
+
+       Backend  Frontend     HTTP
+   .   
+  (,  ,    
+)   HTTP  (Request) ,  
+ ,    HTTP  (Response)
+.   RESTful API    
+ JSON  .     
+ ,  -    
+.
+
+       ,     , JavaScript 
+AJAX POST   . Django   
+,    .  
+,  YOLOv8   .  
+ (, , , )   
+ JSON  Frontend- . Frontend  
+       
+    .
+
+           -,  
+  (Django)    (MySQL)
+ .   (response)   
+  ,    
+.     ,
+       ( 9).
+                            9    
+       2.4 YOLOv8      
+ 
+       YOLOv8 (You Only Look Once version 8) --    
+      .  
+       
+. YOLOv8     :
+Backbone, Neck  Head ( 10).
+
+                                 10 YOLOv8 
+       YOLOv8     
+ : Backbone, Neck  Head.   
+       
+  .      
+  -    . 
+        
+ .
+
+       Backbone ­       (feature
+maps)    . YOLOv8  
+ CSPDarknet (Cross Stage Partial Darknet) . CSPDarknet
+  Convolutional Neural Network (CNN)  
+  convolutional , batch normalization, activation (Leaky
+ReLU )  . CSP  
+ ­    ,   
+  .    
+, ,      
+   .  , CSPDarknet 
+    (cross-stage),    
+  . , Backbone P1­P6  
+ ,      
+  ( 11).
+
+                                 11 Backbone 
+       Neck ­    ,  
+, Head     . YOLOv8 
+  FPN (Feature Pyramid Network)  PANet (Path Aggregation
+Network)   [15]. FPN  (
+)    ( )  
+ ,       
+ . ,    
+ ,       
+ . PANet      , 
+      .  
+   ,    .
+Neck  --         
+"Upsample", "Concat", "ELAN2"    ,
+    Head   ( 12).
+
+                                    12 Neck 
+       Detection Head (Head) ­ YOLOv8    
+  ( 13).   Neck-   
+    . ,   
+  (bounding box: x, y, width, height)   
+  . YOLOv8  Detection Head 
+anchor-free  . Anchor-free  --  
+ anchor box ,    
+   .  YOLO  anchor box
+     ,      
+  . YOLOv8   , 
+  ()     . 
+    -    
+ .  ,      
+,  anchor-    .
+           13 Detection head 
+
+       YOLOv8    
+  [8]
+
+ 8
+YOLOv8     
+
+                                    
+          
+
+Backbone  CSPDarknet                ,
+
+                                  (features)   
+
+                                    , 
+
+                                     
+
+Neck      FPN + PANet                ,
+                                    
+                                     ,
+                                     
+                                    
+
+Head      Anchor-free detection      ,
+                                    
+                                    ,  
+                                     
+
+       ­   ,  [8]
+       YOLOv8    
+  . ,    
+   -- CIoU Loss:
+
+                                                     2(, )
+                           LCLoU = 1 -  + 2 + 
+       
+         ­     
+;
+        c ­  ;
+         ­  ;
+         ­  .
+              ,  
+      .
+          Cross-Entropy Loss 
+:
+
+                                                                     
+
+                                     = -   log()
+
+                                                                   =1
+
+       
+        ­   (target);
+        ­    ;
+        ­  .
+       YOLOv8        
+.      
+.
+          (confidence)   :
+
+                           = [ log() + (1 - ) log(1 - )]
+
+       
+       y ­  ;
+        ­    
+             - .
+      .
+       YOLOv8    
+       
+  . Backbone   , Neck 
+  ,  Head   
+.    -- Backbone, Neck  Head --  
+  , YOLOv8   ,   
+  .     
+      . YOLOv8-
+   anchor-free    
+      --  ,
+,      
+     . YOLOv8
+ convolutional    
+ ,        
+.
+
+       2.4.1 Dataset-    
+
+             
+       
+   .     
+       Roboflow 
+. Roboflow --     
+ ,  (annotation),   
+     SaaS   .
+
+         --     
+.      --  , ,   
+       
+.       
+(open datasets)        
+ .   .jpg, .png  .mp4
+   Roboflow  .
+
+        Roboflow      (
+14).      -- fire (), smoke (),
+person ()  machine () .   
+  bounding box     
+.
+
+                                    14 Roboflow 
+
+             -- 
+ .  (data augmentation) --   
+   .     (
+, , , ..)   . Roboflow
+     :
+
+       -   (rotation, 90°, 180°)
+       -    (horizontal/vertical flip)
+       -   (brightness)
+       -  
+       -     
+       - Gaussian blur  Random noise
+          1000  3000- 
+  .  YOLOv8     
+ .  ,    XML  TXT
+      
+YOLOv8   .
+            YOLOv8 
+ . Roboflow      
+train, valid  test   ,     
+      .
+
+                                   15  
+
+          Roboflow   
+  .   
+ YOLOv8   ,     
+   . ,  ,  
+    .
+
+       2.4.2    ­ batch size, epochs, learning rate
+
+       YOLOv8     ­  
+       
+   .      
+     
+   .   ­ 
+     ,   
+       
+   ,     
+ ­ Deforestation, Fire,  People ­ .   
+      
+   .
+
+             Roboflow
+ .      
+       
+ .  YAML   
+  ( 16):
+
+                                 16 YAML 
+          Roboflow   
+ train, val, test    ,  
+    .  (names) 
+   YOLOv8  multi-class  
+  .
+       YOLOv8  «Nano»  (yolov8n.pt)   
+.   ,      
+   ( 17).   Python   
+:
+
+                 17 YOLOv8    Python 
+    
+
+:
+
+- Epochs = 50 ­    50   . 
+
+    ,    
+
+.
+
+- Batch size = 16 ­     . 
+
+    , GPU 
+
+     .
+
+- Image size = 640 ­ YOLOv8-   ,  
+
+      
+
+  .
+
+- Device = 'cuda' ­   GPU    
+
+      .
+
+YOLOv8    anchor-free                       ,
+
+ feature fusion    
+
+       
+
+    .     
+
+  ( , , )     
+
+. ,  ,     
+
+,        
+
+.
+
+,     
+
+     . YOLOv8 
+
+   ,  
+
+    .   
+
+        
+
+ .
+
+2.4.3   ­ precision, recall, mAP, F1-score
+
+       YOLOv8     
+       
+  .    ,  precision,
+recall, mAP  F1-score    .
+     (,  , /)
+        
+   .    
+ -- "Fire", "Deforestation"  "People/Animals" -- -
+ [9].
+
+            : 
+ (learning curves),  , F1-score  confidence
+    confusion matrix   .
+             .
+ , "Fire"   precision ­ 0.99, recall ­ 0.97, mAP@0.5
+­ 0.94  . "Deforestation"    ­ 0.96,
+0.93  0.91,  "People/Animals"   ­ 0.94, 0.90  0.88 
+.        
+  ,    (mean average precision) 
+  0.88-    ,  
+    .
+
+       Precision  0.94­0.99    
+ (false positives)   .   
+      ,   
+      . 
+, recall  0.90­0.97    
+  ,      
+ .
+
+       YOLOv8     
+       
+  .    ,  precision,
+recall, F1-score  mean Average Precision (mAP)  
+ .   (,  , /)
+        
+.
+
+       ,      
+ :
+
+ =  ,  = 
++              +
+
+       :
+       - TP (True Positives) --      ;
+       - FP (False Positives) --     ;
+       - FN (False Negatives) --     .
+       Precision    ( ) 
+  ,  recall     
+.
+              F1-score
+:
+
+             
+1 = 2   + 
+
+       F1-score  --      
+ .       
+  (,    ,   ).
+          --    
+,     .  
+  YOLOv8       
+ .
+
+       mAP@0.5        ,
+       
+. , "Fire"  0.94  --  
+   ,      
+.       
+    .   
+      
+   .
+
+ 9
+  YOLOv8  
+
+               Precision  Recall  mAP@0.5
+
+Fires          0.99       0.97    0.94
+
+Deforestation  0.96       0.93    0.91
+
+People         0.94       0.90    0.88
+
+        ­   ,  [9]
+
+       Confusion matrix ( ) ( 18)  
+        
+. , "Fire"  978    
+,  40  (30 -- "Deforestation", 10 -- "People") 
+  . "Deforestation"  967  
+ , 80  (20 -- "Fire", 60 -- "People")  .
+"People"    990    ,  35
+ (10 -- "Fire", 25 -- "Deforestation")     . 
+       
+       
+.  ,     
+   ,     
+     .
+                                      18 Confusion Matrix
+
+       F1-Confidence      -- "Fire", "Deforestation"
+ "People/Animals"  YOLOv8   confidence
+threshold    .   ­   
+     . F1-
+ (precision)   (recall)   
+  ,    
+     .
+
+              
+ : confidence threshold 0.00­0.20    F1-score
+( 19)  , 0.20­0.30    .
+      (generalization)  
+     . Fire  
+ F1-score  0.99- ,  Deforestation  People/Animals
+   0.98  0.97  .  
+        
+.
+
+       Confidence threshold 0.35-     F1-
+score   .      
+ ,      
+(false negatives) . , 0.50  Fire  F1-score
+0.60-  ,  People/Animals    0.45- 
+. Confidence 0.60      
+,      .
+          Fire     
+,        
+  .  People/Animals     
+,        
+    Deforestation  
+     
+.
+
+               19     
+
+             
+(box_loss, cls_loss, dfl_loss)    
+  ( 20).  ,  loss-
+     -- 
+      .
+Training loss  ,     
+--        , 
+    .  
+overfitting  underfitting    
+      .
+
+        , precision  recall   
+  . Precision    -- 
+   ,      
+ .  recall-   
+      .  
+     
+.
+
+       mAP@0.5  mAP@0.5­0.95   ,
+    --    
+       
+  .  --   
+     ,  dataset  
+     . , 
+      
+    .
+
+                         20 YOLOv8   
+           YOLOv8  
+      
+  .     
+ ,        
+.  ,    
+       
+       .
+
+       2.4.4      
+
+            ­  
+       
+      . YOLOv8
+        
+    ,    
+  ,    ,
+    .  ,  
+  ,  ,    
+      ( 21).
+                21 YOLOv8     
+
+            , 
+       
+. ,    ­   
+­   . ,    «fire»
+ 0.9, 0.81, 0.8, 0.6     . 
+ ­      
+   90%, 81%  ..   . 
+     ,  bounding box 
+    .  ,  
+        . 
+YOLOv8-      
+ .
+
+         bounding box   
+  .  "fire"   
+  ,  CNN  feature extraction
+     . ,  
+      , 
+      ­  
+generalization  .  ,    
+ (, )      .
+       ,   (noise)
+   (distraction)  .
+       3    
+-    
+
+       3.1      
+
+               
+­     .     
+   -   .
+ -     ,  ,
+      
+  .    Forest Monitoring
+-  ,    
+ ,     
+ .     ­    ­
+ ,      
+.
+
+       -    
+      . 
+   ,    
+.     ,  
+,     
+    .  , 
+       
+  .      
+   .    
+  .    ,  
+  ,    
+      .  ,
+     .   
+       .
+
+             
+  .      ­ 
+       ­  
+  .  ,  
+    . 
+    ,   
+     .  «Forest Monitoring Project»
+,         
+.        
+.    --       
+--     ( 22).
+                                     22 Admin  
+
+            -- 
+ .       
+ .      ,
+   (  )  
+  (,    ) . 
+       
+     .   
+    " "  ""
+   .     
+,   ( ­ ,  ­  ), 
+   ( 23).
+
+                              23  
+
+         ,    
+  ( 24). ,   ,
+        
+   .    
+ ,      
+.        
+ .      :
+«», « », «», « ».  
+      
+.
+
+                                   24 User  
+            
+       .  
+       
+   ,       
+.      --
+      . 
+    .
+             (
+25):
+
+                         25   
+               :
+,  email-    .   
+ ,  , ,     
+.  «»      ,
+  .   YOLOv8 
+  ,   «fire», «deforestation», «vehicles»
+ «others»  .   
+      .
+
+          --   
+ .   Google Maps API   
+        ( 26):
+
+                   26    
+              
+.        
+ .     
+      
+  .     
+    ,     
+  ,   .
+              ( 27):
+
+                                    27  
+           ,    .
+     , 
+   .     «
+»   .
+
+        ,     ,  
+.      -- -, email, 
+   --   .   
+      ( 28):
+
+                                       28 
+
+              
+    .  
+  ,   
+     .
+
+            
+,   .  ,
+     YOLOv8 
+    .    
+ (, , , , ..) ,  
+.       (,
+«»  « »),    Telegram  Email 
+   . ,  , 
+    .
+
+        , Forest Monitoring   
+     .  -
+  ,   ,
+        .
+     ,  
+,      
+  .     
+    ,    .
+       3.2    
+
+          - 
+       
+     .  Django
+ , MVC (Model-View-Controller) 
+.     , 
+      .
+ , Python   open-source   
+--      
+    .
+
+             
+ ( 29).       
+    .
+
+                           29 Django  
+
+           forest_monitoring  .
+     -- settings.py,  --
+urls.py,   -- views.py,      --
+wsgi.py . models  YOLOv8   .pt
+    : best.pt, best1.pt,  yolov8n.pt. 
+       
+     .
+
+         yolo_utils.py  .  
+      .  
+        .
+
+            .   ­
+   (frontend).  HTML, CSS (Bootstrap ),
+JavaScript (  )  . -
+  Django-    ,
+      .  
+  « », « »,
+« »   , 
+     .  
+    backend , frontend  
+  .
+
+         ­     backend.  
+- . Django    
+,     (views),   
+ (permissions)    . ,
+   superuser ()    
+.   @user_passes_test(is_admin)   .
+ ,      
+email      .  
+       .
+
+          MySQL  . Django ORM (Object-
+Relational Mapping)       
+  .     
+: CustomUser, Video  VideoAnalysis. CustomUser 
+ Django    ,  email
+ , «»  «»  
+ . Video   , ,
+,    . VideoAnalysis 
+( 30)      
+ .    ForeignKey  
+,        .
+
+          30 YOLO     
+                                           
+
+         YOLOv8  best.pt   . 
+  ,    CLASS_NAMES  ,
+get_category_mapping()  "fire", "deforestation", "vehicles" 
+  .    
+   ,    .
+           views.py 
+video_gallery()   .   
+ ,      , 
+    .   --
+   ( 31).
+
+               31     
+
+         Video     ,  
+   .   fire,
+deforestation, living_beings, others  ,  
+ .     , 
+    .
+
+          Django  
+       . ,
+templates   login.html, password_reset_form.html 
+HTML  --     
+. base.html     ,  
+   , ,   
+.
+
+       YOLOv8     
+,        
+.        
+.    --    
+, Telegram API     
+  .
+
+          yolo_utils.py   
+  Ultralytics  YOLOv8  . 
+ n-  ,  .   «fire»,
+«deforestation»    ,   Telegram-
+     .   
+      
+OpenStreetMap API    . ,  
+    ,   
+ «   »    .
+
+            : 
+,   ,    . 
+ HTML      . , " 42 ­
+Fire (: 0.87)"        
+     .  ,
+   , Google Maps API
+     .  
+      .
+
+             .
+,    email    
+  .  email  Allauth 
+ . ,    CSRF ,
+      
+.  ,     
+, cookie-   . SMTP  
+  TLS  .
+
+          Telegram Bot API . 
+send_telegram_alert()     
+       .  
+requests   Telegram  HTTP POST 
+.     ,    
+      .
+
+         Telegram Bot API    .
+       
+    ( 32).
+                    32 Telegram   
+
+        Forest_Monitoring_Bot    
+ .    ,  (, "fire"),
+       
+  .  ,   
+,  Telegram     .  
+         
+  .   ,   
+ ,      
+.
+
+             
+urls.py  .     view-
+. , /video/upload/  upload_video, /video/map/ 
+map_page, /video/analyze/<int:video_id>/  analyze_video  .. 
+       
+.
+
+           (, ,
+) CSS    Bootstrap 
+.   ,  , 
+ --    UX  .
+
+        , Forest Monitoring   
+ --      
+. Django       
+,  YOLOv8      
+  . Google Maps, Telegram API, Email SMTP 
+        , 
+       
+ .
+       3.3     
+
+           -
+         
+      .   
+  , ,   
+ -  .  Django 
+ ,   MVC  
+.   email  ,   
+Allauth    .   
+     . , 
+      , 
+      
+  .     
+,       
+.  ,    
+   ,    
+    .
+
+             
+.   ,  ,   
+Telegram/Email      
+   . ,  
+ , YOLOv8   :
+"fire_in_forest_sample.mp4".     42- "Fire"
+ 0.87  ,   Telegram 
+  :
+: fire
+: 51.1303, 71.4072
+ :  ,   
+
+          , ,  
+OpenStreetMap      .  
+  :
+
+          ­     
+      .
+ , HTML     
+   .
+
+          Bootstrap 
+,   ,    
+ .       
+.  , JavaScript    
+  .
+       Forest Monitoring      
+  .   
+      
+  .   UML (Unified Modeling
+Language)    ,   
+     
+  .  Use Case  Forest Monitoring
+-     
+(Admin)   (User)     
+    ( 33).
+
+              33    (UML Use Case
+                                         )
+
+         Admin  User     
+,     . Admin 
+  ,    
+     . 
+User     ,     
+     .  ,
+   « »      
+  .    
+      ,
+       .
+
+       UML     
+        
+  . ,      
+ (,   ),   
+ ,      .
+ ,     
+      ,  ,
+      . Forest
+Monitoring    -   
+ ­      
+    .
+
+          CSRF ,   
+ , cookie , SMTP  TLS 
+     . , 
+,      ,  .
+
+         Apache Benchmark (ab)  Locust 
+ . ,   50  
+      1.9  ,  100
+  ­ 3.2   .   
+       .
+
+              SWOT
+    ( 34):
+
+                                       34 SWOT - 
+
+             
+   , Telegram  Email 
+        
+    .    
+     ,  
+    .
+        ,      
+    .   ,
+         
+(Google Maps API, Telegram API, Email SMTP)  -- 
+    .   
+        .
+
+         Forest Monitoring   
+ ,     
+      . 
+   ,   
+   .
+
+           ,  
+       
+      . 
+        
+    .
+
+       SWOT      
+.  ,    , 
+   , YOLOv8-    EfficientDet
+ Faster R-CNN  , -  
+  API   .
+
+             Forest Monitoring
+     ,  
+   .    ,
+     ,   
+       
+   .    
+        
+   . ,    
+    ,    API 
+       
+ .     
+ ,     
+     .  ,
+   ,   
+       
+   .    , 
+    ,    
+      
+. Forest Monitoring     
+       
+.
+       
+
+       Forest Monitoring   ­   
+ -   ,  
+   ,  .   
+   YOLOv8    ,
+Telegram  Email      
+   .     
+  : "Fire"   precision ­ 0.99,
+recall ­ 0.97; "Deforestation" ­ 0.96, 0.93; "People" ­ 0.94, 0.90.  
+        
+ .
+
+             . Django
+  Google Maps API    
+     .  ,
+ ,    ,
+    ­   
+ .
+
+       SWOT      
+:  ,  ,  
+,       
+.         API-
+ . ,   
+     .
+
+             -
+        .
+YOLOv8      GPU-, 
+ ,     
+    API- .  ,
+ ,       
+   .   50­100  
+    1.9­3.2    ,  
+        .
+
+       , Forest Monitoring  ­  ,  
+ .        
+      .
+   --   , - 
+       . , 
+      
+    .
+        
+
+      1. Sakr, G. E., Elhajj, I. H., Mitri, G., & Wejinya, U. C. (2010). Artificial
+
+intelligence for forest fire prediction. IEEE/ASME International Conference on
+
+Advanced Intelligent Mechatronics. [ ] // URL:
+
+https://www.researchgate.net/publication/261272818_Artificial_intelligence_for_f
+
+orest_fire_prediction ( : 09.04.2025)
+
+      2. Castelli, M., Vanneschi, L., & Popovic, A. (2015). Predicting burned
+
+areas of forest fires: an artificial intelligence approach. Fire Ecology, 11(1), 106-
+
+118.         [                       ]           //                        URL:
+
+https://fireecology.springeropen.com/articles/10.4996/fireecology.1101106
+
+( : 09.04.2025)
+
+      3. Django Rest Framework. (2024). [ ] // URL:
+
+https://django.fun/articles/tutorials/kratko-o-django-rest-framework/ (
+
+: 20.02.2024)( : 11.04.2025)
+
+      4. Zhengfei, W., et al. (2022). Simulation of forest fire spread based on
+
+artificial intelligence. ScienceDirect. [ ] // URL:
+
+https://www.sciencedirect.com/science/article/pii/S1470160X22001248 (
+
+: 11.04.2025)
+
+      5. Vilaças Nogueira, J. D., Solteiro Pires, E. J., Reis, A., & Barroso, J.
+
+(2024). Forest Fire Risk Prediction Using Machine Learning. Conference Paper.
+
+[                                 ]          //                            URL:
+
+https://www.researchgate.net/publication/376682757_Applications_of_Artificial_I
+
+ntelligence_in_Forest_Research_and_Management ( : 11.04.2025)
+
+      6. Bhargava, N., et al. (2021). Artificial Intelligence and Data Mining
+
+Approaches in Security Frameworks. Wiley.
+
+      7. Janapa Reddi, V. (2025). Machine Learning Systems. Harvard
+
+University. [ ] // URL: https://mlsysbook.ai/ ( :
+
+11.04.2025)
+
+      8. Kamhoua, C. A., & Kiekintveld, C. D. (2021). Game Theory and
+
+Machine Learning for Cyber Security. Wiley.
+
+      9. Hu, J., & Hei, X. (2022). AI, Machine Learning and Deep Learning: A
+
+Security Perspective. Routledge.
+
+      10. Overstory. (2025). AI-powered vegetation intelligence for a more
+
+resilient grid. [ ] // URL: https://www.overstory.com/
+
+( : 11.04.2025)
+
+      11. Perry, J., et al. (2022). AI's Role in the Future of Forest Conservation.
+
+Network of Nature. [ ] // URL:
+
+https://networkofnature.org/blog/ai-s-role-in-the-future-of-forest-conservation.htm
+
+( : 12.04.2025)
+
+      12. Mousavi, S. M., et al. (2020). Earthquake transformer--an attentive
+
+deep-learning model for simultaneous earthquake detection and phase picking.
+
+Nature Communications. [ ] // URL:
+
+https://www.nature.com/articles/s41467-020-17591-w ( : 12.04.2025)
+13. Bostrom, N. (2015). Superintelligence: Paths, Dangers, Strategies.
+
+Oxford University Press.
+
+14. Goodfellow, I., Bengio, Y., & Courville, A. (2016). Deep Learning.
+
+MIT Press.
+
+15. Russell, S., & Norvig, P. (2020). Artificial Intelligence: A Modern
+
+Approach (4th ed.). Pearson.
+
+16. Chollet, F. (2018). Deep Learning with Python. Manning Publications.
+
+17. Zhang, Y., et al. (2023). Leveraging the power of internet of things and
+
+artificial intelligence for forest fire detection and management. ScienceDirect.
+
+[                             ]  //                                          URL:
+
+https://www.sciencedirect.com/science/article/pii/S2542660524001124 (
+
+: 18.04.2025)
+
+18. Li, X., et al. (2023). Exploring artificial intelligence for applications of
+
+drones in forest fire monitoring. ScienceDirect. [ ] // URL:
+
+https://www.sciencedirect.com/science/article/pii/S0378112723007648 (
+
+: 18.04.2025)
+
+19. Zhao, X., et al. (2020). Using Artificial Intelligence for Safe and
+
+Effective Wildfire Evacuations. Fire Technology. [ ] // URL:
+
+https://link.springer.com/article/10.1007/s10694-020-01006-1 ( :
+
+18.04.2025)
+
+20. Gomes, J., et al. (2018). Adversarial Attacks and Defences for
+
+Convolutional Neural Networks. arXiv. [ ] // URL:
+
+https://arxiv.org/abs/1801.00553 ( : 20.04.2025)
+
+21. Vincent, W. (2021). Django for Professionals: Production websites
+
+with Python & Django. Piter.
+
+22. Django Girls. (2024).   Django? [ ] //
+
+URL: https://tutorial.djangogirls.org/ru/django/ ( : 20.02.2024)
+
+23. Simple JWT Documentation. (2024). [ ] // URL:
+
+https://django-rest-framework-simplejwt.readthedocs.io/en/latest/ ( :
+
+21.02.2024)
+
+24. Next.js. (2024). [ ] // URL:
+
+https://kz.hexlet.io/blog/posts/next-js-chto-eto-takoe-i-kak-ego-ispolzovat
+
+( : 24.02.2024)
+
+25. Kantor, I. (2019).   JavaScript. -- .: -
+
+.
+
+26. , . ., , . . (2021). 
+
+ Docker   -.   
+
+ , 3,  28-33.
+
+27. Axios Documentation. (2024). [ ] // URL:
+
+https://axios-http.com/ru/docs/intro ( : 29.02.2024)
+
+28. PostgreSQL. (2024). [ ] // URL:
+
+https://blog.skillfactory.ru/glossary/postgresql/ ( : 21.03.2024)
+
+29. SWOT-. (2024). [ ] // URL:
+
+https://sendpulse.kz/support/glossary/swot-analysis ( : 23.03.2024)
+30. Liang, J., & Gadow, K. V. (2023). Applications of Artificial Intelligence in
+Forest Research and Management. ResearchGate. [ ] // URL:
+https://www.researchgate.net/publication/376682757_Applications_of_Artificial_I
+ntelligence_in_Forest_Research_and_Management ( : 24.03.2024)
+ 
+
+Python  Models.py  
+
+import os
+from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+class CustomUserManager(BaseUserManager):
+
+   def create_user(self, email, password=None, **extra_fields):
+      if not email:
+         raise ValueError(_("Email "))
+      email = self.normalize_email(email)
+      extra_fields.setdefault("username", "")
+      user = self.model(email=email, **extra_fields)
+      user.set_password(password)
+      user.save(using=self._db)
+      return user
+
+   def create_superuser(self, email, password=None, **extra_fields):
+      extra_fields.setdefault("is_staff", True)
+      extra_fields.setdefault("is_superuser", True)
+      if not extra_fields.get("is_staff"):
+         raise ValueError(_("   is_staff=True."))
+      if not extra_fields.get("is_superuser"):
+         raise ValueError(_("   is_superuser=True."))
+      return self.create_user(email, password, **extra_fields)
+
+class CustomUser(AbstractUser):
+   email = models.EmailField(unique=True, verbose_name=_("Email"))
+   username = models.CharField(
+      max_length=150, blank=True, null=True, verbose_name=_(" ")
+   )
+   full_name = models.CharField(
+      max_length=255, blank=True, null=True, verbose_name=_(" ")
+   )
+   is_worker = models.BooleanField(default=False, verbose_name=_(""))
+   objects = CustomUserManager()
+   USERNAME_FIELD = "email"
+   REQUIRED_FIELDS = []
+   def __str__(self):
+      return self.email
+   def get_display_name(self):
+      return self.username if self.username else self.email
+
+def video_upload_path(instance, filename):
+   category_folder = instance.category if instance.category else "others"
+   return f"videos/{category_folder}/{filename}"
+
+class Video(models.Model):
+   CATEGORY_CHOICES = [
+      ("fire", ""),
+      ("deforestation", " "),
+      ("living_beings", "  "),
+      ("others", ""),
+   ]
+   title = models.CharField(max_length=255, verbose_name=_(""))
+   video_file = models.FileField(upload_to=video_upload_path, verbose_name=_("
+"))
+   uploaded_by = models.ForeignKey(
+      CustomUser, on_delete=models.SET_NULL, null=True, blank=True,
+verbose_name=_("")
+   )
+   created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("
+"))
+   category = models.CharField(
+      max_length=20,
+      choices=CATEGORY_CHOICES,
+      default="others",
+      verbose_name=_("")
+   )
+   latitude = models.FloatField(null=True, blank=True, verbose_name=_(""))
+   longitude = models.FloatField(null=True, blank=True, verbose_name=_(""))
+   def __str__(self):
+      return f"{self.title} ({self.get_category_display()})"
+   class Meta:
+      verbose_name = _("")
+      verbose_name_plural = _("")
+class Profile(models.Model):
+   user = models.OneToOneField(
+      CustomUser, on_delete=models.CASCADE, related_name="profile",
+verbose_name=_("")
+   )
+   avatar = models.ImageField(upload_to="avatars/", default="avatars/default.png",
+verbose_name=_(""))
+   bio = models.TextField(blank=True, null=True, verbose_name=_(" "))
+   def __str__(self):
+      return f" {self.user.email}"
+   def get_avatar_url(self):
+      return self.avatar.url if self.avatar else "/static/images/default-avatar.png"
+   class Meta:
+      verbose_name = _("")
+      verbose_name_plural = _("")
+class VideoAnalysis(models.Model):
+   video = models.ForeignKey(
+      Video, on_delete=models.CASCADE, related_name="analysis",
+verbose_name=_("")
+   )
+   frame_number = models.IntegerField(verbose_name=_(" "))
+   detected_objects = models.TextField(verbose_name=_(" "))
+   analyzed_at = models.DateTimeField(auto_now_add=True, verbose_name=_("
+"))
+   def __str__(self):
+      return f" {self.video.title} ( {self.frame_number})"
+   class Meta:
+verbose_name = _(" ")
+verbose_name_plural = _(" ")
+ B
+
+Python  Settings.py  
+
+import os
+from pathlib import Path
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+SECRET_KEY = "django-insecure-
+f@7&s5x_196hu=^&nb)8@753lg+sq2&+5qk@olfqppq(vlv2wg"
+
+DEBUG = True
+
+ALLOWED_HOSTS = []
+
+INSTALLED_APPS = [
+   "django.contrib.admin",
+   "django.contrib.sites",
+   "allauth",
+   "allauth.account",
+   "allauth.socialaccount",
+   "django.contrib.auth",
+   "django.contrib.contenttypes",
+   "django.contrib.sessions",
+   "django.contrib.messages",
+   "django.contrib.staticfiles",
+   "video_uploader",
+
+]
+
+SITE_ID = 1
+
+MIDDLEWARE = [
+   "django.middleware.security.SecurityMiddleware",
+   "django.contrib.sessions.middleware.SessionMiddleware",
+   "django.middleware.common.CommonMiddleware",
+   "allauth.account.middleware.AccountMiddleware",
+   "django.middleware.csrf.CsrfViewMiddleware",
+   "django.contrib.auth.middleware.AuthenticationMiddleware",
+   "django.contrib.messages.middleware.MessageMiddleware",
+   "django.middleware.clickjacking.XFrameOptionsMiddleware",
+
+]
+
+ROOT_URLCONF = "forest_monitoring.urls"
+
+TEMPLATES = [
+   {
+      "BACKEND": "django.template.backends.django.DjangoTemplates",
+      "DIRS": [BASE_DIR / "templates"],
+      "APP_DIRS": True,
+      "OPTIONS": {
+         "context_processors": [
+            "django.template.context_processors.debug",
+            "django.template.context_processors.request",
+            "django.contrib.auth.context_processors.auth",
+            "django.contrib.messages.context_processors.messages",
+
+         ],
+      },
+   },
+]
+WSGI_APPLICATION = "forest_monitoring.wsgi.application"
+DATABASES = {
+   "default": {
+      "ENGINE": "django.db.backends.mysql",
+      "NAME": "forest_monitoring",
+      "USER": "root",
+      "PASSWORD": "E14tzo08@",
+      "HOST": "localhost",
+      "PORT": "3306",
+   }
+}
+
+AUTH_PASSWORD_VALIDATORS = [
+   {"NAME":
+
+"django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+   {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+   {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+   {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+
+]
+
+LANGUAGE_CODE = "en-us"
+TIME_ZONE = "UTC"
+USE_I18N = True
+USE_L10N = True
+USE_TZ = True
+
+STATIC_URL = "/static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
+AUTH_USER_MODEL = "video_uploader.CustomUser"
+
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/login/"
+LOGIN_URL = "/login/"
+
+AUTHENTICATION_BACKENDS = [
+   "django.contrib.auth.backends.ModelBackend",
+   "allauth.account.auth_backends.AuthenticationBackend",
+
+]
+ACCOUNT_AUTHENTICATION_METHOD = "email"
+ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_USERNAME_REQUIRED = False
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+ACCOUNT_SIGNUP_REDIRECT_URL = "/"
+ACCOUNT_LOGOUT_REDIRECT_URL = "/login/"
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "    "
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_LOGIN_ATTEMPTS_LIMIT = 5
+ACCOUNT_LOGIN_ATTEMPTS_TIMEOUT = 300
+
+ACCOUNT_EMAIL_CONFIRMATION_ANONYMOUS_REDIRECT_URL = "/"
+ACCOUNT_EMAIL_CONFIRMATION_AUTHENTICATED_REDIRECT_URL = "/"
+ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
+ACCOUNT_EMAIL_CONFIRMATION_AUTO_ACTIVE = True
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = "azamatkoshenov6@gmail.com"
+EMAIL_HOST_PASSWORD = "rpexpjnmverulhwv"
+
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
+SESSION_COOKIE_SECURE = False
+SESSION_SAVE_EVERY_REQUEST = True
+
+SOCIALACCOUNT_PROVIDERS = {
+   "google": {
+      "SCOPE": ["profile", "email"],
+      "AUTH_PARAMS": {"access_type": "online"},
+   }
+
+}
+TELEGRAM_BOT_TOKEN = '**************'
+TELEGRAM_CHAT_ID = '********'
+BASE_URL = "http://127.0.0.1:8000"
+ C
+
+Python  views.py     
+ 
+
+@login_required
+@user_passes_test(is_admin)
+def upload_video(request):
+
+   if request.method == "POST":
+      form = VideoForm(request.POST, request.FILES)
+      if form.is_valid():
+         video = form.save(commit=False)
+         video.uploaded_by = request.user
+         video.save()
+         try:
+            detected_category = analyze_video(video.video_file.path, video.id,
+
+request.user.email)
+            video.category = detected_category
+            video.save()
+            messages.success(request, f" ! : {detected_category}")
+
+         except Exception as e:
+            logging.error(f"  : {e}")
+            messages.warning(request, " ,    .")
+
+         return redirect("home")
+   else:
+
+      form = VideoForm()
+   return render(request, "video_uploader/upload_video.html", {"form": form})
+
+@login_required
+@user_passes_test(is_admin)
+def delete_video(request, video_id):
+
+   video = get_object_or_404(Video, id=video_id)
+   video.delete()
+   messages.success(request, "  .")
+   return redirect("home")
+
+def video_gallery(request):
+   query = request.GET.get("q", "")
+   author_email = request.GET.get("author", "")
+   date_filter = request.GET.get("date", "")
+
+   videos = Video.objects.all()
+   if query:
+
+      videos = videos.filter(title__icontains=query)
+   if author_email:
+
+      videos = videos.filter(uploaded_by__email__icontains=author_email)
+   if date_filter:
+
+      videos = videos.filter(created_at__date=date_filter)
+   categorized_videos = {
+      "fire": [],
+      "deforestation": [],
+      "living_beings": [],
+      "others": [],
+
+   }
+
+   for v in videos:
+      category = v.category if v.category in categorized_videos else "others"
+      categorized_videos[category].append(v)
+
+   all_videos_json = json.dumps([
+      {
+         "title": v.title,
+         "latitude": v.latitude,
+         "longitude": v.longitude,
+         "category": v.category,
+         "video_url": request.build_absolute_uri(v.video_file.url) }
+      for v in videos if v.latitude and v.longitude
+
+   ])
+
+   return render(request, "video_uploader/video_gallery.html", {
+      "categorized_videos": categorized_videos,
+      "all_videos_json": all_videos_json,
+
+   })
+
+def video_map_data(request):
+   videos =
+
+Video.objects.exclude(latitude__isnull=True).exclude(longitude__isnull=True)
+   data = [
+      {
+         "title": v.title,
+         "latitude": v.latitude,
+         "longitude": v.longitude,
+         "category": v.category,
+         "video_url": request.build_absolute_uri(v.video_file.url)
+      }
+      for v in videos
+   ]
+   return JsonResponse(data, safe=False)
+
+from django.shortcuts import render
+
+def map_page(request):
+   return render(request, "video_uploader/map_page.html", {
+      "GOOGLE_MAPS_API_KEY": "*************"
+   })
+    «..                       1  1
+                     »  
+
+     /,  /  
+
+ :  2024 - 2025  :       
+
+                         
+
+:   B057          
+
+          ()             ()
+
+ :                 
+
+                 ( ...)
+
+:                  
+
+                 ( ...)
+
+ :                        
+
+                  
+
+                 :
+
+          
+
+:                  
+
+ :                
+
+          ( /,  /)
+
+                      : 30.04.2025
+

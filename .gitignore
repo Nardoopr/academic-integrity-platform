@@ -1,0 +1,71 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Python / ML ###
+ml/.venv/
+ml/venv/
+__pycache__/
+*.pyc
+*.pyo
+ml/runs/
+ml/data/raw/
+ml/data/processed/
+ml/eval/results/
+
+# ONNX артефакты (могут быть большие) — не версионируем
+src/main/resources/models/*.onnx
+src/main/resources/models/essay_tokenizer/
+
+.env
+
+### Node / thesis tooling ###
+node_modules/
+thesis/~$*.docx
+thesis/*.backup.docx
+
+### Claude Code / local ###
+.claude/
+kill_java.bat
+
+### Obsidian workspace (keep notes, ignore plugin internals) ###
+obsidian/.obsidian/plugins/
+obsidian/.obsidian/workspace*.json
+obsidian/.obsidian/cache
+
+### Extra ML artifacts ###
+ml/export/*.onnx
+ml/export/*.bin
+ml/export/*.safetensors
+ml/data/
+*.log

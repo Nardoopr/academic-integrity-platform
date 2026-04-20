@@ -50,13 +50,20 @@ public class SecurityConfig {
                         .successHandler((request, response, authentication) -> {
                             // После входа перенаправляем по роли
                             var authorities = authentication.getAuthorities();
-                            String role = authorities.iterator().next().getAuthority();
+                            String role = authorities == null
+                                    ? ""
+                                    : authorities.stream()
+                                        .findFirst()
+                                        .map(a -> a.getAuthority())
+                                        .orElse("");
                             if (role.equals("ROLE_STUDENT")) {
                                 response.sendRedirect("/student/dashboard");
                             } else if (role.equals("ROLE_TEACHER")) {
                                 response.sendRedirect("/teacher/dashboard");
                             } else if (role.equals("ROLE_ADMIN")) {
                                 response.sendRedirect("/admin/dashboard");
+                            } else {
+                                response.sendRedirect("/");
                             }
                         })
                         .failureUrl("/login?error=true")

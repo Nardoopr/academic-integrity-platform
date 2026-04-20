@@ -1,0 +1,142 @@
+/* Academic Integrity Platform — кастомные стили поверх Bootstrap 5 */
+
+body {
+    background-color: #f4f6fb;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* Auth страницы — полноэкранный градиент */
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    padding: 2rem 1rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.auth-card .card-body {
+    padding: 2.5rem;
+}
+
+.auth-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4e73df, #224abe);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 1rem;
+}
+
+/* Карточки */
+.card {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+.card-header {
+    background-color: #fff;
+    border-bottom: 1px solid #eef1f7;
+    font-weight: 600;
+    border-radius: 0.75rem 0.75rem 0 0 !important;
+}
+
+/* Статистические карточки для админа */
+.stat-card {
+    border-left: 4px solid var(--bs-primary);
+}
+
+.stat-card.stat-success { border-left-color: var(--bs-success); }
+.stat-card.stat-info { border-left-color: var(--bs-info); }
+.stat-card.stat-warning { border-left-color: var(--bs-warning); }
+
+.stat-card .stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+.stat-card .stat-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #858796;
+}
+
+/* AI-анализ */
+.ai-analysis .progress {
+    border-radius: 0.5rem;
+    background-color: #eef1f7;
+}
+
+.ai-analysis .progress-bar {
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: width 0.6s ease;
+}
+
+/* Код / submissions */
+pre.submission-content {
+    background: #fafbfc;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    max-height: 400px;
+    overflow: auto;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* Badge для типа задания */
+.badge-type-essay {
+    background-color: #e0e7ff;
+    color: #3730a3;
+}
+
+.badge-type-code {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+/* Навбар тени */
+.navbar {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.navbar .nav-link.active {
+    font-weight: 600;
+    color: #fff !important;
+    border-bottom: 2px solid #fff;
+}
+
+/* Кнопки */
+.btn {
+    border-radius: 0.5rem;
+}
+
+/* Таблицы */
+.table {
+    border-radius: 0.5rem;
+    overflow: hidden;
+}

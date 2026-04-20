@@ -14,7 +14,7 @@ public class SubmissionService {
     private final SubmissionRepository submissionRepository;
     private final AssignmentRepository assignmentRepository;
     private final UserRepository userRepository;
-    private final AiService aiService;
+    private final SubmissionAnalysisService analysisService;
 
     @Transactional
     public Submission submitWork(Long studentId, Long assignmentId, String content) {
@@ -35,16 +35,13 @@ public class SubmissionService {
                 .submittedAt(LocalDateTime.now())
                 .build();
 
-        // Сохраняем сначала
+        // Сохраняем сначала — получаем id, attach к persistence context
         submission = submissionRepository.save(submission);
 
-        // Отправляем на проверку AI
-        try {
-            aiService.analyzeSubmission(submission);
-        } catch (Exception e) {
-            System.out.println("Ошибка AI проверки: " + e.getMessage());
-        }
+        // ML-анализ заполняет AI-поля в том же транзакционном контексте;
+        // благодаря @Transactional изменения будут flushed автоматически.
+        analysisService.analyze(submission);
 
-        return submissionRepository.save(submission);
+        return submission;
     }
 }
