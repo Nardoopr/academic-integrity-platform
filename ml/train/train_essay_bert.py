@@ -29,19 +29,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from eval.metrics import compute_binary_metrics, save_classification_report
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "processed" / "essay"
+DATA = ROOT / "data" / "processed" / "essay_v3"
 RUN_DIR = ROOT / "runs" / "essay_bert"
 RESULTS = ROOT / "eval" / "results" / "essay"
 RESULTS.mkdir(parents=True, exist_ok=True)
 
 MODEL_NAME = "distilbert-base-uncased"
-MAX_LENGTH = 256
-BATCH_SIZE = 16
-EPOCHS = 2
+MAX_LENGTH = 384
+BATCH_SIZE = 8
+GRAD_ACCUM = 2
+EPOCHS = 3
 LR = 2e-5
-# GTX 1650 — entry-level, без tensor cores. Оптимизируем под ~1 час на всё.
-TRAIN_SUBSAMPLE = 20000
-EVAL_SUBSAMPLE = 3000
+# v3: use full balanced dataset (~50k train); no subsample.
+TRAIN_SUBSAMPLE = None
+EVAL_SUBSAMPLE = None
 RANDOM_STATE = 42
 
 
@@ -94,6 +95,7 @@ def main():
         num_train_epochs=EPOCHS,
         per_device_train_batch_size=BATCH_SIZE,
         per_device_eval_batch_size=BATCH_SIZE * 2,
+        gradient_accumulation_steps=GRAD_ACCUM,
         learning_rate=LR,
         weight_decay=0.01,
         eval_strategy="epoch",
@@ -136,6 +138,53 @@ def main():
     trainer.save_model(str(final_dir))
     tokenizer.save_pretrained(str(final_dir))
     print(f"\n[OK] Модель сохранена в {final_dir}")
+
+    # v3: per-source F1 and adversarial eval into metrics.json
+    import json
+
+    def eval_split(csv_path: Path, tag: str):
+        if not csv_path.exists():
+            print(f"  [skip] {csv_path}")
+            return None
+        df = pd.read_csv(csv_path)
+        if len(df) == 0 or df["label"].nunique() < 2:
+            print(f"  [skip] {csv_path} empty or single-class")
+            return None
+        ds = Dataset.from_pandas(df[["text", "label"]], preserve_index=False).map(
+            tokenize, batched=True, remove_columns=["text"]
+        )
+        preds = trainer.predict(ds)
+        y_true = preds.label_ids
+        y_prob = torch.softmax(torch.tensor(preds.predictions), dim=-1).numpy()[:, 1]
+        y_pred = np.argmax(preds.predictions, axis=-1)
+        m = compute_binary_metrics(y_true, y_pred, y_prob)
+        m["_n"] = int(len(df))
+        print(f"  {tag}: {m}")
+        return m
+
+    all_metrics = {}
+    all_metrics["test_overall"] = eval_split(DATA / "test.csv", "test_overall")
+    all_metrics["test_adversarial"] = eval_split(DATA / "test_adversarial.csv", "test_adversarial")
+
+    test_df = pd.read_csv(DATA / "test.csv")
+    for src in test_df["source"].unique():
+        sub = test_df[test_df["source"] == src]
+        if len(sub) < 20 or sub["label"].nunique() < 2:
+            continue
+        ds = Dataset.from_pandas(sub[["text", "label"]], preserve_index=False).map(
+            tokenize, batched=True, remove_columns=["text"]
+        )
+        p = trainer.predict(ds)
+        yp = np.argmax(p.predictions, axis=-1)
+        ypr = torch.softmax(torch.tensor(p.predictions), dim=-1).numpy()[:, 1]
+        m = compute_binary_metrics(p.label_ids, yp, ypr)
+        m["_n"] = int(len(sub))
+        all_metrics[f"test_{src}"] = m
+        print(f"  test_{src}: {m}")
+
+    with open(RESULTS / "metrics.json", "w", encoding="utf-8") as f:
+        json.dump(all_metrics, f, indent=2)
+    print(f"\n[OK] metrics.json written with per-source + adversarial breakdown")
 
 
 if __name__ == "__main__":
