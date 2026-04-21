@@ -52,4 +52,7 @@ public class Submission {
 
     @Column(columnDefinition = "TEXT")
     private String aiRecommendation;  // рекомендация учителю
+
+    @Column(columnDefinition = "TEXT")
+    private String aiSpansJson;       // JSON-массив DetectionSpan для подсветки
 }

@@ -3,7 +3,8 @@
 <body>
 
 <!--
-    Блок визуализации результатов ML-детекции.
+    Блок визуализации результатов ML-детекции с пороговыми зонами,
+    подсветкой подозрительных фрагментов и объяснением методологии.
     Использование:
         <div th:replace="~{fragments/ai-analysis :: card(submission=${s})}"></div>
 -->
@@ -13,37 +14,55 @@
         Работа ещё анализируется ML-моделью или анализ недоступен.
     </div>
 
-    <div th:if="${submission.aiWrittenPercent != null}">
+    <div th:if="${submission.aiWrittenPercent != null}"
+         th:with="pct=${submission.aiWrittenPercent},
+                  zone=${pct >= 70 ? 'danger' : (pct >= 40 ? 'warning' : 'success')},
+                  zoneLabel=${pct >= 70 ? 'Высокий риск AI' : (pct >= 40 ? 'Требует проверки' : 'Вероятно человек')},
+                  zoneIcon=${pct >= 70 ? 'bi-exclamation-octagon-fill' : (pct >= 40 ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill')}">
+
+        <div class="d-flex align-items-center mb-3">
+            <span class="badge me-2" th:classappend="'bg-' + ${zone}">
+                <i class="bi" th:classappend="${zoneIcon}"></i>
+                <span th:text="${zoneLabel}">Зона</span>
+            </span>
+            <span class="text-muted small">
+                Пороги: <span class="text-success fw-semibold">&lt;40%</span> человек ·
+                <span class="text-warning fw-semibold">40–70%</span> смешанный ·
+                <span class="text-danger fw-semibold">≥70%</span> AI
+            </span>
+        </div>
+
         <div class="row g-3 mb-3">
             <div class="col-md-6">
                 <label class="form-label small text-muted mb-1">
                     <i class="bi bi-robot me-1"></i>Вероятность AI
                 </label>
-                <div class="progress" style="height: 24px;">
+                <div class="progress" style="height: 24px;" role="progressbar"
+                     th:attr="aria-label='Вероятность AI: ' + ${pct} + ' процентов',aria-valuenow=${pct}"
+                     aria-valuemin="0" aria-valuemax="100">
                     <div class="progress-bar"
-                         role="progressbar"
-                         th:classappend="${submission.aiWrittenPercent >= 70} ? 'bg-danger'
-                                       : (${submission.aiWrittenPercent >= 40} ? 'bg-warning text-dark' : 'bg-success')"
-                         th:style="'width:' + ${submission.aiWrittenPercent} + '%;'"
-                         th:text="${submission.aiWrittenPercent} + '%'">
+                         th:classappend="'bg-' + ${zone} + (${zone} == 'warning' ? ' text-dark' : '')"
+                         th:style="'width:' + ${pct} + '%;'"
+                         th:text="${pct} + '%'">
                     </div>
                 </div>
             </div>
             <div class="col-md-6">
                 <label class="form-label small text-muted mb-1">
-                    <i class="bi bi-person-check me-1"></i>Authenticity score
+                    <i class="bi bi-person-check me-1"></i>Оценка аутентичности
                 </label>
-                <div class="progress" style="height: 24px;">
+                <div class="progress" style="height: 24px;" role="progressbar"
+                     th:attr="aria-label='Оценка аутентичности: ' + ${submission.aiScore ?: 0} + ' из 100'"
+                     aria-valuemin="0" aria-valuemax="100">
                     <div class="progress-bar bg-primary"
-                         role="progressbar"
                          th:style="'width:' + ${submission.aiScore ?: 0} + '%;'"
-                         th:text="${(submission.aiScore ?: 0) + '/100'}">
+                         th:text="${(submission.aiScore ?: 0) + ' / 100'}">
                     </div>
                 </div>
             </div>
         </div>
 
-        <dl class="row small mb-0">
+        <dl class="row small mb-2">
             <dt class="col-sm-3 text-muted">Общий отзыв</dt>
             <dd class="col-sm-9" th:text="${submission.aiFeedback ?: '—'}">—</dd>
 
@@ -56,6 +75,40 @@
             <dt class="col-sm-3 text-muted">Рекомендация</dt>
             <dd class="col-sm-9" th:text="${submission.aiRecommendation ?: '—'}">—</dd>
         </dl>
+
+        <div th:if="${submission.aiSpansJson != null and !#strings.isEmpty(submission.aiSpansJson)}"
+             th:with="spans=${@spansHelper.parse(submission.aiSpansJson)}">
+            <div th:if="${!spans.isEmpty()}" class="mt-3">
+                <div class="d-flex align-items-center mb-2">
+                    <strong class="small me-2"><i class="bi bi-highlighter me-1"></i>Посегментный анализ</strong>
+                    <span class="text-muted small">Фрагменты окрашены по вероятности AI</span>
+                </div>
+                <div class="border rounded p-2 bg-light" style="max-height:320px;overflow-y:auto;font-size:0.9em;line-height:1.55;">
+                    <span th:each="sp : ${spans}"
+                          th:with="spPct=${@spansHelper.percent(sp.pAi)},
+                                   spZone=${@spansHelper.zone(sp.pAi)}"
+                          th:classappend="'span-chunk span-chunk--' + ${spZone}"
+                          th:attr="title='P(AI) = ' + ${spPct} + '% · символы ' + ${sp.startChar} + '–' + ${sp.endChar}"
+                          th:text="${sp.text}">chunk</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a class="small text-decoration-none" data-bs-toggle="collapse"
+               th:href="'#methodology-' + ${submission.id}" role="button">
+                <i class="bi bi-info-circle me-1"></i>Как работает детекция?
+            </a>
+            <div class="collapse mt-2" th:id="'methodology-' + ${submission.id}">
+                <div class="card card-body small text-muted">
+                    <p class="mb-1"><strong>Модель:</strong> DistilBERT (англ. эссе) / TF-IDF + LogReg (Python-код), ONNX-инференс в JVM.</p>
+                    <p class="mb-1"><strong>Данные обучения:</strong> HC3, GPT-wiki-intro, DAIGT v2, RAID — ~62k балансированных текстов, ~13% адверсариальных (перефраз/гуманизация).</p>
+                    <p class="mb-1"><strong>Метрики v3:</strong> F1 = 0.973 (overall), F1 = 0.932 (adversarial), ROC-AUC = 0.999.</p>
+                    <p class="mb-1"><strong>Длинные тексты:</strong> chunk-and-aggregate (окно 384 токена, шаг 320, итог = 0.6·trimmed_mean + 0.4·max).</p>
+                    <p class="mb-0"><em>Детекция — вспомогательный сигнал; окончательное решение принимает преподаватель.</em></p>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 

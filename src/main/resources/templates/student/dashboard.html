@@ -55,8 +55,22 @@
         </div>
     </form>
 
-    <div th:if="${assignments == null or assignments.empty}" class="alert alert-info">
-        <i class="bi bi-info-circle me-2"></i>Заданий нет по выбранным критериям.
+    <div th:if="${assignments == null or assignments.empty}" class="card">
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-journal-x"></i></div>
+            <h5 th:if="${filterFromDate != null or filterToDate != null}">Ничего не найдено по фильтру</h5>
+            <h5 th:unless="${filterFromDate != null or filterToDate != null}">Пока нет заданий</h5>
+            <p th:if="${filterFromDate != null or filterToDate != null}">
+                Попробуйте изменить диапазон дат или сбросить фильтр.
+            </p>
+            <p th:unless="${filterFromDate != null or filterToDate != null}">
+                Задания появятся здесь, когда преподаватель их опубликует.
+            </p>
+            <a th:if="${filterFromDate != null or filterToDate != null}"
+               href="/student/dashboard" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Сбросить фильтр
+            </a>
+        </div>
     </div>
 
     <div class="row g-3" th:unless="${assignments == null or assignments.empty}">

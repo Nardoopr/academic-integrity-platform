@@ -94,6 +94,51 @@ main {
     transition: width 0.6s ease;
 }
 
+/* Посегментная подсветка */
+.span-chunk {
+    padding: 1px 2px;
+    border-radius: 3px;
+    cursor: help;
+    white-space: pre-wrap;
+}
+
+.span-chunk--success { background-color: rgba(25, 135, 84, 0.12); }
+.span-chunk--warning { background-color: rgba(255, 193, 7, 0.22); }
+.span-chunk--danger  { background-color: rgba(220, 53, 69, 0.20); }
+
+/* Пустые состояния */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    color: #858796;
+}
+
+.empty-state .empty-icon {
+    font-size: 3rem;
+    opacity: 0.4;
+    margin-bottom: 0.75rem;
+}
+
+.empty-state h5 {
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.empty-state p {
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+}
+
+/* Фокус для доступности */
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+a:focus-visible {
+    outline: 2px solid #4e73df;
+    outline-offset: 2px;
+}
+
 /* Код / submissions */
 pre.submission-content {
     background: #fafbfc;

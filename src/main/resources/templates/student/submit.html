@@ -53,9 +53,14 @@
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
                 <div th:if="${assignment.type.name() == 'ESSAY'}">
+                    <div class="alert alert-light border small mb-2">
+                        <i class="bi bi-translate me-1"></i>
+                        <strong>Язык:</strong> английский.
+                        ML-модель обучена на английских текстах и может некорректно оценить эссе на других языках.
+                    </div>
                     <textarea name="content" id="essay-content" rows="16"
                               class="form-control"
-                              placeholder="Напишите ваше эссе здесь (English)..."
+                              placeholder="Type your essay here in English..."
                               required oninput="updateCounter(this)"></textarea>
                 </div>
 

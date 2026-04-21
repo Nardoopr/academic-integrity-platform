@@ -17,23 +17,89 @@
                     </div>
                     <h5 class="fw-bold mb-1" th:text="${teacher.fullName}"></h5>
                     <p class="text-muted small mb-3">Преподаватель</p>
-                    <ul class="list-unstyled small text-start mb-0">
-                        <li>
+                    <ul class="list-unstyled small text-start mb-3">
+                        <li class="mb-2">
                             <i class="bi bi-envelope me-2 text-muted"></i>
                             <span th:text="${teacher.email}"></span>
                         </li>
                     </ul>
+                    <div class="text-start" th:if="${teacher.teachingSubjects != null and !teacher.teachingSubjects.isEmpty()}">
+                        <div class="small text-muted mb-1">
+                            <i class="bi bi-book me-1"></i>Дисциплины:
+                        </div>
+                        <div class="d-flex flex-wrap gap-1">
+                            <span th:each="s : ${teacher.teachingSubjects}"
+                                  class="badge bg-info-subtle text-info border border-info-subtle small"
+                                  th:text="${s.name}"></span>
+                        </div>
+                    </div>
+                    <div th:if="${teacher.teachingSubjects == null or teacher.teachingSubjects.isEmpty()}"
+                         class="small text-muted fst-italic">
+                        Дисциплины не назначены
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="col-lg-8">
-            <div class="card">
-                <div class="card-body text-center py-5">
-                    <i class="bi bi-tools fs-1 text-muted mb-3"></i>
-                    <h5 class="fw-semibold">В обработке</h5>
-                    <p class="text-muted small mb-0">Раздел профиля в разработке.</p>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <div class="card stat-card h-100">
+                        <div class="card-body">
+                            <div class="stat-label">Создано заданий</div>
+                            <div class="stat-value" th:text="${assignmentsCount}"></div>
+                            <small class="text-muted">
+                                В <span th:text="${groupsCount}"></span>
+                                <span th:with="n=${groupsCount}, m10=${n % 10}, m100=${n % 100}"
+                                      th:text="${m100 >= 11 and m100 <= 14} ? 'группах' : (${m10 == 1} ? 'группе' : (${m10 >= 2 and m10 <= 4} ? 'группах' : 'группах'))"></span>
+                            </small>
+                        </div>
+                    </div>
                 </div>
+                <div class="col-md-6">
+                    <div class="card stat-card stat-success h-100">
+                        <div class="card-body">
+                            <div class="stat-label">Проверено работ</div>
+                            <div class="stat-value"
+                                 th:text="${gradedCount} + ' / ' + ${submissionsCount}"></div>
+                            <small class="text-muted" th:if="${pendingCount > 0}">
+                                <i class="bi bi-hourglass-split me-1"></i>
+                                Ожидают проверки: <span class="fw-semibold" th:text="${pendingCount}"></span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card stat-card stat-warning h-100">
+                        <div class="card-body">
+                            <div class="stat-label">Высокий AI (≥70%)</div>
+                            <div class="stat-value text-danger" th:text="${highAiCount}"></div>
+                            <small class="text-muted">
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                Работ с подозрительной долей AI-текста
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card stat-card stat-info h-100">
+                        <div class="card-body">
+                            <div class="stat-label">Прогресс проверки</div>
+                            <div class="stat-value"
+                                 th:text="${submissionsCount == 0 ? '—' : (T(java.lang.Math).round(gradedCount * 100.0 / submissionsCount) + '%')}"></div>
+                            <div class="progress mt-2" style="height: 6px;" th:if="${submissionsCount > 0}">
+                                <div class="progress-bar bg-success"
+                                     th:style="'width:' + ${gradedCount * 100.0 / submissionsCount} + '%;'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a href="/teacher/dashboard" class="btn btn-primary">
+                    <i class="bi bi-journal-text me-1"></i>Мои задания
+                </a>
             </div>
         </div>
     </div>

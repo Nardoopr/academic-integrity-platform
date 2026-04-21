@@ -102,7 +102,28 @@ public class StudentController {
     @GetMapping("/profile")
     public String profile(@AuthenticationPrincipal UserDetails userDetails, Model model) {
         User student = getCurrentUser(userDetails);
+        List<Submission> allSubs = submissionRepository.findByStudentId(student.getId());
+        List<Submission> graded = allSubs.stream()
+                .filter(s -> s.getFinalScore() != null)
+                .toList();
+        double avg = graded.isEmpty() ? 0.0 :
+                graded.stream().mapToInt(Submission::getFinalScore).average().orElse(0.0);
+        double avgAi = graded.stream()
+                .filter(s -> s.getAiWrittenPercent() != null)
+                .mapToInt(Submission::getAiWrittenPercent)
+                .average().orElse(-1);
+        long pending = allSubs.stream().filter(s -> s.getFinalScore() == null).count();
+
+        long totalAvailable = student.getGroup() == null ? 0 :
+                assignmentRepository.findByGroupId(student.getGroup().getId()).size();
+
         model.addAttribute("student", student);
+        model.addAttribute("submissionsCount", allSubs.size());
+        model.addAttribute("gradedCount", graded.size());
+        model.addAttribute("pendingCount", pending);
+        model.addAttribute("avgScore", Math.round(avg * 10.0) / 10.0);
+        model.addAttribute("avgAi", avgAi < 0 ? null : (int) Math.round(avgAi));
+        model.addAttribute("totalAvailable", totalAvailable);
         return "student/profile";
     }
 

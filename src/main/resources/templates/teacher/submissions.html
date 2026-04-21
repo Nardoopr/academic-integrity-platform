@@ -136,8 +136,23 @@
         </div>
     </form>
 
-    <div th:if="${submissions.empty}" class="alert alert-info">
-        <i class="bi bi-info-circle me-2"></i>Нет работ по выбранным критериям.
+    <div th:if="${submissions.empty}" class="card">
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+            <h5 th:if="${filter != null and !#strings.isEmpty(filter)}">По фильтру нет работ</h5>
+            <h5 th:unless="${filter != null and !#strings.isEmpty(filter)}">Студенты ещё не сдали работы</h5>
+            <p th:if="${filter != null and !#strings.isEmpty(filter)}">
+                Попробуйте изменить фильтр или сбросить его.
+            </p>
+            <p th:unless="${filter != null and !#strings.isEmpty(filter)}">
+                Как только появятся сдачи, они будут здесь с AI-анализом.
+            </p>
+            <a th:if="${filter != null and !#strings.isEmpty(filter)}"
+               th:href="@{/teacher/assignment/{id}/submissions(id=${assignment.id})}"
+               class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Сбросить фильтр
+            </a>
+        </div>
     </div>
 
     <div class="accordion" id="submissionsAccordion" th:unless="${submissions.empty}">

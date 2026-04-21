@@ -3,6 +3,8 @@ package com.academic.platform.service;
 import com.academic.platform.dto.DetectionResult;
 import com.academic.platform.model.AssignmentType;
 import com.academic.platform.model.Submission;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,7 @@ public class SubmissionAnalysisService {
 
     private final EssayDetectorService essayDetector;
     private final CodeDetectorService codeDetector;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     public void analyze(Submission submission) {
         try {
@@ -40,6 +43,14 @@ public class SubmissionAnalysisService {
             submission.setAiIndicators(result.getAiIndicators());
             submission.setHumanIndicators(result.getHumanIndicators());
             submission.setAiRecommendation(result.getRecommendation());
+
+            if (result.getSpans() != null && !result.getSpans().isEmpty()) {
+                try {
+                    submission.setAiSpansJson(objectMapper.writeValueAsString(result.getSpans()));
+                } catch (JsonProcessingException jpe) {
+                    log.warn("Failed to serialize spans: {}", jpe.getMessage());
+                }
+            }
         } catch (Exception e) {
             log.error("ML analysis error: {}", e.getMessage());
             // AI-поля остаются null — шаблоны корректно показывают «Ожидается...»

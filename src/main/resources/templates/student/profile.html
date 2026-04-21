@@ -24,7 +24,7 @@
                         </li>
                         <li>
                             <i class="bi bi-people me-2 text-muted"></i>
-                            <span th:text="${student.group?.name ?: '—'}"></span>
+                            Группа: <span class="fw-semibold" th:text="${student.group?.name ?: '—'}"></span>
                         </li>
                     </ul>
                 </div>
@@ -32,15 +32,70 @@
         </div>
 
         <div class="col-lg-8">
-            <div class="card">
-                <div class="card-body text-center py-5">
-                    <i class="bi bi-tools fs-1 text-muted mb-3"></i>
-                    <h5 class="fw-semibold">В обработке</h5>
-                    <p class="text-muted small mb-3">Раздел профиля в разработке.</p>
-                    <a href="/student/grades" class="btn btn-outline-primary btn-sm">
-                        <i class="bi bi-graph-up me-1"></i>Перейти к успеваемости
-                    </a>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <div class="card stat-card h-100">
+                        <div class="card-body">
+                            <div class="stat-label">Сдано работ</div>
+                            <div class="stat-value"
+                                 th:text="${submissionsCount} + ' / ' + ${totalAvailable}"></div>
+                            <small class="text-muted" th:if="${pendingCount > 0}">
+                                <i class="bi bi-hourglass-split me-1"></i>
+                                Ожидают проверки: <span th:text="${pendingCount}"></span>
+                            </small>
+                        </div>
+                    </div>
                 </div>
+                <div class="col-md-6">
+                    <div class="card stat-card stat-success h-100">
+                        <div class="card-body">
+                            <div class="stat-label">Средний балл</div>
+                            <div class="stat-value"
+                                 th:classappend="${avgScore >= 80} ? 'text-success' : (${avgScore >= 60} ? 'text-primary' : (${avgScore >= 40} ? 'text-warning' : 'text-danger'))"
+                                 th:text="${gradedCount == 0} ? '—' : ${avgScore} + ' / 100'"></div>
+                            <small class="text-muted">
+                                По <span th:text="${gradedCount}"></span>
+                                <span th:with="n=${gradedCount}, m10=${n % 10}, m100=${n % 100}"
+                                      th:text="${m100 >= 11 and m100 <= 14} ? 'оценённым работам' : (${m10 == 1} ? 'оценённой работе' : (${m10 >= 2 and m10 <= 4} ? 'оценённым работам' : 'оценённым работам'))"></span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card stat-card stat-warning h-100">
+                        <div class="card-body">
+                            <div class="stat-label">Средний AI в работах</div>
+                            <div class="stat-value"
+                                 th:classappend="${avgAi == null ? '' : (avgAi >= 70 ? 'text-danger' : (avgAi >= 40 ? 'text-warning' : 'text-success'))}"
+                                 th:text="${avgAi == null} ? '—' : ${avgAi} + '%'"></div>
+                            <small class="text-muted">
+                                <i class="bi bi-robot me-1"></i>По данным ML-детекции
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card stat-card stat-info h-100">
+                        <div class="card-body">
+                            <div class="stat-label">Прогресс</div>
+                            <div class="stat-value"
+                                 th:text="${totalAvailable == 0 ? '0%' : (T(java.lang.Math).round(submissionsCount * 100.0 / totalAvailable) + '%')}"></div>
+                            <div class="progress mt-2" style="height: 6px;" th:if="${totalAvailable > 0}">
+                                <div class="progress-bar bg-info"
+                                     th:style="'width:' + ${T(java.lang.Math).min(100, submissionsCount * 100.0 / totalAvailable)} + '%;'"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a href="/student/grades" class="btn btn-primary">
+                    <i class="bi bi-graph-up me-1"></i>Успеваемость
+                </a>
+                <a href="/student/dashboard" class="btn btn-outline-primary">
+                    <i class="bi bi-journal-text me-1"></i>К заданиям
+                </a>
             </div>
         </div>
     </div>

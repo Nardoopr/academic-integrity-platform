@@ -92,8 +92,20 @@
     </form>
 
     <!-- Список -->
-    <div th:if="${submissions.empty}" class="alert alert-info">
-        <i class="bi bi-info-circle me-2"></i>Пока нет оценённых работ.
+    <div th:if="${submissions.empty}" class="card">
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-graph-up"></i></div>
+            <h5 th:if="${filterSubject != null or filterFromDate != null or filterToDate != null}">
+                По фильтру нет работ
+            </h5>
+            <h5 th:unless="${filterSubject != null or filterFromDate != null or filterToDate != null}">
+                Ещё нет оценённых работ
+            </h5>
+            <p>Как только преподаватель поставит оценку — она появится здесь с отзывом и AI-анализом.</p>
+            <a href="/student/dashboard" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-journal-text me-1"></i>К заданиям
+            </a>
+        </div>
     </div>
 
     <div class="card mb-3" th:each="s : ${submissions}">

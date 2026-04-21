@@ -151,7 +151,28 @@ public class TeacherController {
     @GetMapping("/profile")
     public String profile(@AuthenticationPrincipal UserDetails userDetails, Model model) {
         User teacher = getCurrentUser(userDetails);
+        List<Assignment> assignments = assignmentRepository.findByTeacherId(teacher.getId());
+        List<Submission> allSubs = assignments.stream()
+                .flatMap(a -> submissionRepository.findByAssignmentId(a.getId()).stream())
+                .toList();
+        long graded = allSubs.stream().filter(s -> s.getFinalScore() != null).count();
+        long pending = allSubs.size() - graded;
+        long highAi = allSubs.stream()
+                .filter(s -> s.getAiWrittenPercent() != null && s.getAiWrittenPercent() >= 70)
+                .count();
+
+        Set<Long> groupIds = assignments.stream()
+                .filter(a -> a.getGroup() != null)
+                .map(a -> a.getGroup().getId())
+                .collect(Collectors.toSet());
+
         model.addAttribute("teacher", teacher);
+        model.addAttribute("assignmentsCount", assignments.size());
+        model.addAttribute("submissionsCount", allSubs.size());
+        model.addAttribute("gradedCount", graded);
+        model.addAttribute("pendingCount", pending);
+        model.addAttribute("highAiCount", highAi);
+        model.addAttribute("groupsCount", groupIds.size());
         return "teacher/profile";
     }
 

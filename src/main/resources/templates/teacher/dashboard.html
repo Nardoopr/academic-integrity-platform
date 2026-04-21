@@ -118,7 +118,9 @@
                 <h5 class="fw-semibold mb-0">
                     <i class="bi bi-journal-text me-2"></i>Мои задания
                 </h5>
-                <span class="text-muted small" th:text="${assignments.size()} + ' задани(й)'"></span>
+                <span class="text-muted small"
+                      th:with="n=${assignments.size()}, m10=${n % 10}, m100=${n % 100}"
+                      th:text="${n} + ' ' + (${m100 >= 11 and m100 <= 14} ? 'заданий' : (${m10 == 1} ? 'задание' : (${m10 >= 2 and m10 <= 4} ? 'задания' : 'заданий')))"></span>
             </div>
 
             <!-- Фильтры -->
@@ -166,8 +168,26 @@
                 </div>
             </form>
 
-            <div th:if="${assignments == null or assignments.empty}" class="alert alert-info">
-                <i class="bi bi-info-circle me-2"></i>Заданий пока нет. Создайте первое слева.
+            <div th:if="${assignments == null or assignments.empty}" class="card">
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="bi bi-journal-plus"></i></div>
+                    <h5 th:if="${filterGroupId != null or filterType != null or filterFromDate != null or filterToDate != null}">
+                        По фильтру нет заданий
+                    </h5>
+                    <h5 th:unless="${filterGroupId != null or filterType != null or filterFromDate != null or filterToDate != null}">
+                        Заданий пока нет
+                    </h5>
+                    <p th:if="${filterGroupId != null or filterType != null or filterFromDate != null or filterToDate != null}">
+                        Попробуйте изменить фильтры или сбросить их.
+                    </p>
+                    <p th:unless="${filterGroupId != null or filterType != null or filterFromDate != null or filterToDate != null}">
+                        Создайте первое задание в форме слева.
+                    </p>
+                    <a th:if="${filterGroupId != null or filterType != null or filterFromDate != null or filterToDate != null}"
+                       href="/teacher/dashboard" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Сбросить фильтр
+                    </a>
+                </div>
             </div>
 
             <div class="card mb-3" th:each="a : ${assignments}"
