@@ -4,8 +4,10 @@ import ai.djl.huggingface.tokenizers.Encoding;
 import ai.djl.huggingface.tokenizers.HuggingFaceTokenizer;
 import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
+import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
 import com.academic.platform.dto.DetectionResult;
+import com.academic.platform.dto.DetectionSpan;
 import com.academic.platform.ml.FeedbackMessages;
 import com.academic.platform.ml.ModelResourceLoader;
 import jakarta.annotation.PostConstruct;
@@ -16,14 +18,21 @@ import org.springframework.stereotype.Service;
 
 import java.nio.LongBuffer;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
 @Service
 public class EssayDetectorService {
 
-    private static final int MAX_LENGTH = 256;
+    private static final int WINDOW = 384;
+    private static final int STRIDE = 320;
+    private static final double TRIM_FRAC = 0.1;
+    private static final double W_MEAN = 0.6;
+    private static final double W_MAX = 0.4;
 
     private final ModelResourceLoader loader;
     private final String modelPath;
@@ -32,6 +41,9 @@ public class EssayDetectorService {
     private OrtEnvironment env;
     private OrtSession session;
     private HuggingFaceTokenizer tokenizer;
+    private HuggingFaceTokenizer tokenizerNoSpecials;
+    private long clsId;
+    private long sepId;
     private boolean available = false;
 
     public EssayDetectorService(
@@ -60,10 +72,19 @@ public class EssayDetectorService {
             this.env = OrtEnvironment.getEnvironment();
             this.session = env.createSession(modelBytes, new OrtSession.SessionOptions());
             this.tokenizer = HuggingFaceTokenizer.newInstance(tokenizerDir);
+            this.tokenizerNoSpecials = HuggingFaceTokenizer.builder()
+                    .optTokenizerPath(tokenizerDir)
+                    .optAddSpecialTokens(false)
+                    .build();
+
+            long[] specials = tokenizer.encode("").getIds();
+            this.clsId = specials.length > 0 ? specials[0] : 101L;
+            this.sepId = specials.length > 1 ? specials[specials.length - 1] : 102L;
+
             this.available = true;
-            log.info("EssayDetectorService ready: {}", modelPath);
+            log.info("EssayDetectorService ready: {} (cls={}, sep={})", modelPath, clsId, sepId);
         } catch (Throwable t) {
-            log.error("EssayDetectorService init failed: {}", t.getMessage());
+            log.error("EssayDetectorService init failed: {}", t.getMessage(), t);
             this.available = false;
         }
     }
@@ -73,45 +94,103 @@ public class EssayDetectorService {
     }
 
     public DetectionResult analyze(String text) {
+        return analyzeDetailed(text);
+    }
+
+    public DetectionResult analyzeDetailed(String text) {
         if (!available || text == null || text.isBlank()) {
             return null;
         }
         try {
-            Encoding encoding = tokenizer.encode(text);
-            long[] ids = encoding.getIds();
-            long[] attention = encoding.getAttentionMask();
-
-            int seqLen = Math.min(ids.length, MAX_LENGTH);
-            long[] idsTrim = new long[seqLen];
-            long[] attnTrim = new long[seqLen];
-            System.arraycopy(ids, 0, idsTrim, 0, seqLen);
-            System.arraycopy(attention, 0, attnTrim, 0, seqLen);
-
-            long[] shape = new long[]{1, seqLen};
-
-            try (OnnxTensor idsTensor = OnnxTensor.createTensor(env, LongBuffer.wrap(idsTrim), shape);
-                 OnnxTensor attnTensor = OnnxTensor.createTensor(env, LongBuffer.wrap(attnTrim), shape)) {
-
-                Map<String, OnnxTensor> inputs = new HashMap<>();
-                inputs.put("input_ids", idsTensor);
-                inputs.put("attention_mask", attnTensor);
-
-                try (OrtSession.Result result = session.run(inputs)) {
-                    float[][] logits = (float[][]) result.get(0).getValue();
-                    double aiProb = softmaxAiProbability(logits[0]);
-                    return FeedbackMessages.build(aiProb, "essay");
-                }
+            Encoding full = tokenizerNoSpecials.encode(text);
+            long[] allIds = full.getIds();
+            if (allIds.length == 0) {
+                return null;
             }
+
+            double charsPerToken = Math.max(1.0, (double) text.length() / allIds.length);
+            List<ChunkResult> chunks = new ArrayList<>();
+
+            int i = 0;
+            while (i < allIds.length) {
+                int end = Math.min(i + WINDOW - 2, allIds.length);
+                int innerLen = end - i;
+                long[] ids = new long[innerLen + 2];
+                long[] attn = new long[innerLen + 2];
+                ids[0] = clsId;
+                System.arraycopy(allIds, i, ids, 1, innerLen);
+                ids[innerLen + 1] = sepId;
+                Arrays.fill(attn, 1L);
+
+                double pAi = runOnce(ids, attn);
+
+                int charStart = (int) Math.min(text.length(), Math.round(i * charsPerToken));
+                int charEnd = (int) Math.min(text.length(), Math.round(end * charsPerToken));
+                if (charEnd <= charStart) {
+                    charEnd = Math.min(text.length(), charStart + 1);
+                }
+                chunks.add(new ChunkResult(charStart, charEnd, pAi));
+
+                if (end >= allIds.length) break;
+                i += STRIDE;
+            }
+
+            double docScore = aggregate(chunks);
+            DetectionResult base = FeedbackMessages.build(docScore, "essay");
+            if (base == null) return null;
+
+            List<DetectionSpan> spans = new ArrayList<>(chunks.size());
+            for (ChunkResult c : chunks) {
+                int s = Math.max(0, Math.min(c.start, text.length()));
+                int e = Math.max(s, Math.min(c.end, text.length()));
+                spans.add(DetectionSpan.builder()
+                        .startChar(s)
+                        .endChar(e)
+                        .pAi(c.pAi)
+                        .text(text.substring(s, e))
+                        .build());
+            }
+            base.setSpans(spans);
+            return base;
         } catch (Throwable t) {
-            log.error("Essay inference error: {}", t.getMessage());
+            log.error("Essay inference error: {}", t.getMessage(), t);
             return null;
         }
     }
 
+    private double runOnce(long[] ids, long[] attn) throws OrtException {
+        long[] shape = new long[]{1, ids.length};
+        try (OnnxTensor idsT = OnnxTensor.createTensor(env, LongBuffer.wrap(ids), shape);
+             OnnxTensor attnT = OnnxTensor.createTensor(env, LongBuffer.wrap(attn), shape)) {
+            Map<String, OnnxTensor> inputs = new HashMap<>();
+            inputs.put("input_ids", idsT);
+            inputs.put("attention_mask", attnT);
+            try (OrtSession.Result result = session.run(inputs)) {
+                float[][] logits = (float[][]) result.get(0).getValue();
+                return softmaxAiProbability(logits[0]);
+            }
+        }
+    }
+
+    private static double aggregate(List<ChunkResult> chunks) {
+        if (chunks.isEmpty()) return 0.0;
+        double[] scores = chunks.stream().mapToDouble(c -> c.pAi).sorted().toArray();
+        int trim = (int) Math.floor(scores.length * TRIM_FRAC);
+        double sum = 0;
+        int cnt = 0;
+        for (int k = trim; k < scores.length - trim; k++) {
+            sum += scores[k];
+            cnt++;
+        }
+        double mean = cnt > 0 ? sum / cnt : scores[scores.length / 2];
+        double max = scores[scores.length - 1];
+        return W_MEAN * mean + W_MAX * max;
+    }
+
     private static double softmaxAiProbability(float[] logits) {
-        float max = Math.max(logits[0], logits[1]);
-        double e0 = Math.exp(logits[0] - max);
-        double e1 = Math.exp(logits[1] - max);
+        float m = Math.max(logits[0], logits[1]);
+        double e0 = Math.exp(logits[0] - m);
+        double e1 = Math.exp(logits[1] - m);
         return e1 / (e0 + e1);
     }
 
@@ -120,7 +199,10 @@ public class EssayDetectorService {
         try {
             if (session != null) session.close();
             if (tokenizer != null) tokenizer.close();
+            if (tokenizerNoSpecials != null) tokenizerNoSpecials.close();
         } catch (Exception ignored) {
         }
     }
+
+    private record ChunkResult(int start, int end, double pAi) {}
 }
