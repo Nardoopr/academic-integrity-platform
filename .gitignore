@@ -69,3 +69,22 @@ ml/export/*.bin
 ml/export/*.safetensors
 ml/data/
 *.log
+
+### Personal notes & local scratch ###
+obsidian/
+.work/
+HELP.md
+
+### Thesis scratch / local-only artifacts ###
+thesis/node_modules/
+thesis/qa_temp/
+thesis/screenshots_new/
+thesis/*.backup.docx
+thesis/*.OLD-*.docx
+thesis/~$*
+
+### Root-level scratch (not part of the project) ###
+extract_*.py
+inspect_xml.py
+post_*.png
+posttofuture.skill
