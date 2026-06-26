@@ -1,0 +1,131 @@
+# Roadmap
+
+Where the Academic Integrity Platform is, and where it's going. This is a living
+document — items move between sections as priorities shift.
+
+## Vision
+
+A trustworthy, self-improving system for flagging AI-generated and plagiarised
+student work. "Trustworthy" means calibrated confidence, transparent
+explanations, and a human always in the loop. "Self-improving" means every
+teacher decision makes the next prediction better.
+
+## Where we are today (honest snapshot)
+
+| Area | State | Measured |
+|------|-------|----------|
+| Essay AI-detection | Works (DistilBERT, chunk-and-aggregate, span highlights) | F1 ≈ 0.973 on held-out test; ≈ 0.93 on adversarial/paraphrased holdout |
+| Code AI-detection | Baseline only (TF-IDF + LogReg, Python-only) | F1 ≈ 0.87 |
+| Plagiarism | **Not implemented** (planned) | — |
+| Continuous learning | **None** — teacher verdicts are discarded | — |
+| Threshold calibration | Hardcoded 20/40/60/80 %, not data-driven | — |
+| Engineering maturity | 1 smoke test, no Docker, no model registry, no prod metrics | — |
+| Language coverage | Essays: English only. Code: Python only | — |
+
+The two things that most limit us right now: **(1)** the model never improves
+after deployment, and **(2)** decision thresholds are guesses, not calibrated to
+a real false-positive budget. Everything below is ordered to fix those first.
+
+---
+
+## Guiding principle: the data flywheel
+
+The single highest-leverage investment. Every submission already passes a teacher
+who implicitly labels it (accept the AI verdict / override it / escalate to an
+oral defense with an outcome). Today that signal is thrown away. Capturing it
+turns every teacher into a labeller and makes accuracy a function of usage:
+
+```
+submission → model prediction → teacher decision (label) → labeled store
+     ^                                                          |
+     |                                                          v
+  better model  <──  periodic retrain + holdout eval  <──  active-learning queue
+                     (champion/challenger promotion)     (surface uncertain cases first)
+```
+
+This loop is the backbone of the "Now" and "Next" sections.
+
+---
+
+## Now (current focus)
+
+**1. Capture teacher feedback as labels.**
+- New `feedback` fields on `Submission`: `teacherVerdict` (AI / HUMAN / MIXED / UNSURE),
+  `verdictConfidence`, `oralDefenseOutcome`, `decidedAt`, plus the model's
+  prediction snapshot (`predictedAiPercent`, `modelVersion`).
+- Teacher UI: one-click "agree / disagree" on each AI verdict; capture the
+  override reason.
+- Nothing leaves the JVM — labels live in PostgreSQL.
+
+**2. Calibrate thresholds on real data, not vibes.**
+- Replace hardcoded 20/40/60/80 % in `FeedbackMessages` with thresholds derived
+  from an ROC/precision-recall sweep against a chosen false-positive budget
+  (a wrongful AI accusation is far costlier than a miss).
+- Make the operating threshold a config value, not a magic number.
+
+**3. Honesty & maturity pass.**
+- README now matches reality (done: removed phantom plagiarism, fixed Java
+  version). Next: real test coverage beyond the smoke test (MockMvc for
+  controllers, unit tests for the aggregation/feedback logic).
+- Dockerfile + docker-compose (app + PostgreSQL) for one-command run.
+- Model versioning: stamp each `.onnx` with a version + metrics manifest so
+  predictions are traceable to the model that made them.
+
+**4. Fix the tokenizer truncation.**
+- `tokenizer.json` truncates input to 384 tokens *before* chunking, so long
+  essays are only partially seen. Disable built-in truncation and let the
+  chunk-and-aggregate loop handle the full document.
+
+## Next (after the loop closes)
+
+**5. Retraining pipeline.**
+- Scheduled job that folds accumulated teacher-labeled data into the training
+  set, retrains, and evaluates on a frozen holdout.
+- Champion/challenger: a new model ships only if it doesn't regress on the
+  holdout *and* on per-source slices.
+- Drift monitoring: track prediction distribution and teacher-override rate over
+  time; alert when they move (new LLMs degrade detectors).
+
+**6. Active learning.**
+- Surface low-confidence submissions (p ≈ 0.4–0.6) to teachers first — these are
+  the highest-information labels and close the accuracy gap fastest.
+
+**7. Robustness to evasion.**
+- Add humanized-AI samples (Ghostbuster-style) to fight the "humanized GPT slips
+  through" failure.
+- Add narrative/creative human writing to fight false positives on genuine
+  expressive essays.
+- Perplexity / LM-score ensemble as a second, independent signal (deferred from
+  the essay-v3 design until single-classifier robustness is proven).
+
+**8. Upgrade the code detector.**
+- TF-IDF + LogReg is a baseline. Move to a code-aware model (CodeBERT /
+  GraphCodeBERT) and stop flagging clean competitive-programming code as AI.
+
+## Later (productisation & scale)
+
+**9. Plagiarism check (the feature we just removed from the README).**
+- Cross-submission similarity: token shingles + Jaccard for copy-paste, then
+  embedding similarity for paraphrased reuse. Flag pairs, not just single docs.
+
+**10. Coverage expansion.**
+- Multilingual essays (Russian / Kazakh) via XLM-R — currently English-only.
+- More code languages (Java, C++) beyond Python.
+
+**11. Platform / startup hardening.**
+- Async, queue-based inference so submission latency is decoupled from model time.
+- REST API + LMS integration (Moodle / Canvas) so it's not just a standalone app.
+- Multi-tenant org model, audit log, appeals workflow for contested flags.
+- Quantize essay ONNX to int8 (~268 MB → ~65 MB) for cheaper deployment.
+
+---
+
+## Known limitations (tracked, not hidden)
+
+- The model detects **style, not authorship** — heavily edited AI or unusually
+  formal human writing can be misclassified. Mitigated by human-in-the-loop and
+  calibrated thresholds, never by auto-penalising.
+- A score is **evidence for a teacher**, not a verdict. The product must never
+  present a flag as proof.
+- Detection of AI text is an adversarial, moving target; sustained accuracy
+  depends on the retraining loop above, not on any single trained model.

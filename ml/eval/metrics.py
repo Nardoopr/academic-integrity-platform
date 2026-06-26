@@ -1,7 +1,7 @@
 """
 Общие функции для метрик бинарной классификации.
 Используются в train_essay_bert.py и train_code_logreg.py.
-Сохраняют confusion matrix, ROC curve, classification report — всё идёт в диплом.
+Сохраняют confusion matrix, ROC curve, classification report для отчётов о качестве моделей.
 """
 from pathlib import Path
 import json
