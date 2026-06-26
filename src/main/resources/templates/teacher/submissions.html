@@ -160,7 +160,8 @@
     </div>
 
     <div class="accordion" id="submissionsAccordion" th:unless="${submissions.empty}">
-        <div class="accordion-item mb-3 border rounded" th:each="s, iter : ${submissions}">
+        <div class="accordion-item mb-3 border rounded" th:each="s, iter : ${submissions}"
+             th:with="risk=${@riskAssessor.assess(s)}">
             <h2 class="accordion-header">
                 <button class="accordion-button collapsed" type="button"
                         data-bs-toggle="collapse"
@@ -176,10 +177,12 @@
                             </small>
                         </div>
                         <div class="d-flex align-items-center gap-2">
+                            <span class="badge"
+                                  th:classappend="${risk.level == 'high' ? 'bg-danger' : (risk.level == 'medium' ? 'bg-warning text-dark' : 'bg-success')}"
+                                  th:text="'Риск ' + ${risk.score} + '%'">Риск</span>
                             <span th:if="${s.aiWrittenPercent != null}"
-                                  class="badge"
-                                  th:classappend="${s.aiWrittenPercent >= 70} ? 'bg-danger'
-                                                : (${s.aiWrittenPercent >= 40} ? 'bg-warning text-dark' : 'bg-success')">
+                                  class="badge bg-light text-dark border"
+                                  th:title="'Оценка модели: ' + ${s.aiWrittenPercent} + '%'">
                                 AI: <span th:text="${s.aiWrittenPercent} + '%'"></span>
                             </span>
                             <span th:if="${s.finalScore != null}" class="badge bg-primary"
@@ -198,6 +201,27 @@
             <div th:id="'collapse-' + ${s.id}" class="accordion-collapse collapse"
                  data-bs-parent="#submissionsAccordion">
                 <div class="accordion-body">
+
+                    <!-- Сводка риска — агрегированный индикатор всех сигналов -->
+                    <div class="mb-4 p-3 rounded"
+                         th:classappend="${risk.level == 'high' ? 'bg-danger-subtle' : (risk.level == 'medium' ? 'bg-warning-subtle' : 'bg-success-subtle')}">
+                        <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                            <strong><i class="bi bi-shield-exclamation me-1"></i>Сводка риска</strong>
+                            <span class="badge"
+                                  th:classappend="${risk.level == 'high' ? 'bg-danger' : (risk.level == 'medium' ? 'bg-warning text-dark' : 'bg-success')}"
+                                  th:text="${(risk.level == 'high' ? 'Высокий риск · ' : (risk.level == 'medium' ? 'Средний риск · ' : 'Низкий риск · ')) + risk.score + '%'}">Риск</span>
+                            <span class="text-muted small">сводный сигнал; окончательное решение принимает преподаватель</span>
+                        </div>
+                        <ul class="list-unstyled small mb-0">
+                            <li th:each="f : ${risk.factors}" class="mb-1">
+                                <i class="bi me-1"
+                                   th:classappend="${f.severity == 'high' ? 'bi-exclamation-triangle-fill text-danger'
+                                                 : (f.severity == 'medium' ? 'bi-exclamation-circle-fill text-warning'
+                                                 : (f.severity == 'low' ? 'bi-check-circle-fill text-success' : 'bi-info-circle text-secondary'))}"></i>
+                                <span th:text="${f.text}">фактор</span>
+                            </li>
+                        </ul>
+                    </div>
 
                     <!-- Контент работы -->
                     <h6 class="fw-semibold mb-2">

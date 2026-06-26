@@ -148,6 +148,15 @@ The detector becomes **one signal** in a provenance-first system:
   "call the student for an oral defense" recommendation — and can auto-generate
   the viva questions.
 
+**12. Unified risk view.** ✅ shipped (first cut)
+- `RiskAssessor` folds every signal — detector score, paste ratio, time-on-task,
+  document metadata — into one transparent 0–100 risk score + level, with a
+  factor list explaining *why*. Shown as a header badge and a "Сводка риска"
+  block. Rule-based and explainable on purpose (evidence, not a black-box verdict);
+  weights tuned so paste alone can't fabricate "high risk" without model support.
+- Next: calibrate the weights/score against the accumulating teacher verdicts
+  (close the loop with the flywheel), and make the list sortable by risk.
+
 ## Later (productisation & scale)
 
 **9. Plagiarism check (the feature we just removed from the README).**
