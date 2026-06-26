@@ -23,13 +23,19 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class SubmissionAnalysisService {
 
+    // Версии моделей — стампятся в сабмишн для трассируемости предсказаний
+    // (нужно для data flywheel: champion/challenger, отслеживание дрейфа).
+    static final String ESSAY_MODEL_VERSION = "essay_v3";
+    static final String CODE_MODEL_VERSION = "code_v1";
+
     private final EssayDetectorService essayDetector;
     private final CodeDetectorService codeDetector;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public void analyze(Submission submission) {
         try {
-            DetectionResult result = submission.getAssignment().getType() == AssignmentType.ESSAY
+            boolean isEssay = submission.getAssignment().getType() == AssignmentType.ESSAY;
+            DetectionResult result = isEssay
                     ? essayDetector.analyze(submission.getContent())
                     : codeDetector.analyze(submission.getContent());
 
@@ -37,6 +43,7 @@ public class SubmissionAnalysisService {
                 return;
             }
 
+            submission.setModelVersion(isEssay ? ESSAY_MODEL_VERSION : CODE_MODEL_VERSION);
             submission.setAiScore(result.getQualityScore());
             submission.setAiWrittenPercent(result.getAiWrittenPercent());
             submission.setAiFeedback(result.getFeedback());

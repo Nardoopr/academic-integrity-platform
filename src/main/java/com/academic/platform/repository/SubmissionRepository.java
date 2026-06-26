@@ -9,4 +9,8 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
     List<Submission> findByStudentId(Long studentId);
     List<Submission> findByAssignmentId(Long assignmentId);
     Optional<Submission> findByStudentIdAndAssignmentId(Long studentId, Long assignmentId);
+
+    // ── Data flywheel: размеченные преподавателем работы для дообучения ──
+    List<Submission> findByTeacherVerdictIsNotNull();
+    long countByTeacherVerdictIsNotNull();
 }

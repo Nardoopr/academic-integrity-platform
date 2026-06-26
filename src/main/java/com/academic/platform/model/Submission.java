@@ -55,4 +55,12 @@ public class Submission {
 
     @Column(columnDefinition = "TEXT")
     private String aiSpansJson;       // JSON-массив DetectionSpan для подсветки
+
+    // ── Data flywheel: метка преподавателя для дообучения моделей ──
+    @Enumerated(EnumType.STRING)
+    private TeacherVerdict teacherVerdict;   // истинная метка (AI/HUMAN/MIXED/UNSURE)
+
+    private LocalDateTime verdictAt;          // когда преподаватель выставил вердикт
+
+    private String modelVersion;              // какая версия модели сделала предсказание
 }

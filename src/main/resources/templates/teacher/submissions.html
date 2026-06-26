@@ -93,6 +93,10 @@
                     <div class="small text-muted" th:if="${graded < submittedCount}">
                         Осталось: <span th:text="${submittedCount - graded}"></span>
                     </div>
+                    <div class="small text-muted mt-1">
+                        <i class="bi bi-mortarboard me-1"></i>Размечено для обучения:
+                        <b th:text="${labeledCount}">0</b>
+                    </div>
                 </div>
             </div>
         </div>
@@ -183,6 +187,10 @@
                             <span th:if="${s.finalScore == null}" class="badge bg-secondary">
                                 Не оценено
                             </span>
+                            <span th:if="${s.teacherVerdict != null}" class="badge bg-dark"
+                                  title="Размечено преподавателем для обучения модели">
+                                <i class="bi bi-mortarboard"></i>
+                            </span>
                         </div>
                     </div>
                 </button>
@@ -202,6 +210,54 @@
                         <i class="bi bi-cpu me-2"></i>ML-анализ
                     </h6>
                     <div th:replace="~{fragments/ai-analysis :: card(submission=${s})}"></div>
+
+                    <!-- Вердикт преподавателя — метка для дообучения модели -->
+                    <div class="mt-3 p-3 border rounded bg-light">
+                        <div class="d-flex align-items-center mb-2 flex-wrap">
+                            <strong class="small me-2">
+                                <i class="bi bi-mortarboard me-1"></i>Ваш вердикт
+                            </strong>
+                            <span class="text-muted small">
+                                подтвердите или опровергните оценку ИИ — это дообучает модель
+                            </span>
+                        </div>
+                        <div th:if="${s.teacherVerdict != null}" class="small text-muted mb-2">
+                            Текущий вердикт:
+                            <span class="badge"
+                                  th:classappend="${s.teacherVerdict.name() == 'AI'} ? 'bg-danger'
+                                                : (${s.teacherVerdict.name() == 'HUMAN'} ? 'bg-success'
+                                                : (${s.teacherVerdict.name() == 'MIXED'} ? 'bg-warning text-dark' : 'bg-secondary'))"
+                                  th:text="${s.teacherVerdict.name() == 'AI'} ? 'ИИ'
+                                         : (${s.teacherVerdict.name() == 'HUMAN'} ? 'Человек'
+                                         : (${s.teacherVerdict.name() == 'MIXED'} ? 'Частично' : 'Не уверен'))">—</span>
+                            <span th:if="${s.verdictAt != null}" class="ms-1"
+                                  th:text="${#temporals.format(s.verdictAt, 'dd.MM.yyyy HH:mm')}"></span>
+                        </div>
+                        <form th:action="@{/teacher/submission/{id}/verdict(id=${s.id})}" method="post"
+                              class="d-flex gap-2 flex-wrap">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button name="verdict" value="AI" type="submit"
+                                    class="btn btn-sm btn-outline-danger"
+                                    th:classappend="${s.teacherVerdict != null and s.teacherVerdict.name() == 'AI'} ? 'active' : ''">
+                                <i class="bi bi-robot me-1"></i>Это ИИ
+                            </button>
+                            <button name="verdict" value="HUMAN" type="submit"
+                                    class="btn btn-sm btn-outline-success"
+                                    th:classappend="${s.teacherVerdict != null and s.teacherVerdict.name() == 'HUMAN'} ? 'active' : ''">
+                                <i class="bi bi-person me-1"></i>Это человек
+                            </button>
+                            <button name="verdict" value="MIXED" type="submit"
+                                    class="btn btn-sm btn-outline-warning"
+                                    th:classappend="${s.teacherVerdict != null and s.teacherVerdict.name() == 'MIXED'} ? 'active' : ''">
+                                <i class="bi bi-shuffle me-1"></i>Частично
+                            </button>
+                            <button name="verdict" value="UNSURE" type="submit"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    th:classappend="${s.teacherVerdict != null and s.teacherVerdict.name() == 'UNSURE'} ? 'active' : ''">
+                                <i class="bi bi-question-circle me-1"></i>Не уверен
+                            </button>
+                        </form>
+                    </div>
 
                     <!-- Решение преподавателя -->
                     <h6 class="fw-semibold mt-4 mb-2">
