@@ -49,8 +49,15 @@
             <span th:text="${assignment.type.name() == 'ESSAY'} ? 'Ваше эссе' : 'Ваш код'"></span>
         </div>
         <div class="card-body">
-            <form method="post" th:action="@{/student/submit/{id}(id=${assignment.id})}">
+            <form method="post" th:action="@{/student/submit/{id}(id=${assignment.id})}" id="submit-form">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <!-- Телеметрия процесса (provenance) — заполняется JS перед отправкой -->
+                <input type="hidden" name="pasteEventCount"  id="pv-pasteEvents"/>
+                <input type="hidden" name="pastedChars"      id="pv-pastedChars"/>
+                <input type="hidden" name="largestPasteChars" id="pv-largestPaste"/>
+                <input type="hidden" name="typedChars"       id="pv-typedChars"/>
+                <input type="hidden" name="correctionCount"  id="pv-corrections"/>
+                <input type="hidden" name="activeMs"         id="pv-activeMs"/>
 
                 <div th:if="${assignment.type.name() == 'ESSAY'}">
                     <div class="alert alert-light border small mb-2">
@@ -97,6 +104,60 @@
     function updateCounter(el) {
         document.getElementById('char-count').textContent = el.value.length;
     }
+
+    // ── Provenance: пишем КАК создавалась работа (вставка vs набор, тайминг, правки) ──
+    (function () {
+        var ta = document.querySelector('#submit-form textarea[name="content"]');
+        var form = document.getElementById('submit-form');
+        if (!ta || !form) return;
+
+        var pasteEvents = 0, pastedChars = 0, largestPaste = 0, typedChars = 0, corrections = 0;
+        var lastTs = null, activeMs = 0;
+        var IDLE_GAP = 15000; // пауза >15с не считается активным редактированием
+
+        function tick() {
+            var now = Date.now();
+            if (lastTs !== null) {
+                var d = now - lastTs;
+                if (d > 0 && d < IDLE_GAP) activeMs += d;
+            }
+            lastTs = now;
+        }
+
+        ta.addEventListener('paste', function (e) {
+            var cd = e.clipboardData || window.clipboardData;
+            var text = cd ? cd.getData('text') : '';
+            var len = text ? text.length : 0;
+            pasteEvents++;
+            pastedChars += len;
+            if (len > largestPaste) largestPaste = len;
+            tick();
+        });
+
+        ta.addEventListener('beforeinput', function (e) {
+            var it = e.inputType || '';
+            if (it.indexOf('delete') === 0) {
+                corrections++;
+            } else if (it === 'insertText' || it === 'insertCompositionText'
+                    || it === 'insertLineBreak' || it === 'insertParagraph') {
+                typedChars += (e.data ? e.data.length : 1);
+            }
+            // insertFromPaste учитывается слушателем 'paste' — здесь пропускаем
+            tick();
+        });
+
+        // запасной тайминг для браузеров без beforeinput
+        ta.addEventListener('input', tick);
+
+        form.addEventListener('submit', function () {
+            document.getElementById('pv-pasteEvents').value = pasteEvents;
+            document.getElementById('pv-pastedChars').value = pastedChars;
+            document.getElementById('pv-largestPaste').value = largestPaste;
+            document.getElementById('pv-typedChars').value = typedChars;
+            document.getElementById('pv-corrections').value = corrections;
+            document.getElementById('pv-activeMs').value = activeMs;
+        });
+    })();
 </script>
 </body>
 </html>

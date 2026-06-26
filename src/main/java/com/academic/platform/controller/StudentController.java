@@ -1,5 +1,6 @@
 package com.academic.platform.controller;
 
+import com.academic.platform.dto.SubmissionProvenance;
 import com.academic.platform.model.Assignment;
 import com.academic.platform.model.Submission;
 import com.academic.platform.model.User;
@@ -201,9 +202,26 @@ public class StudentController {
         return "student/submit";
     }
 
+    // Защита от мусорных/враждебных значений телеметрии (приходит с клиента).
+    private static Integer clampInt(Integer v) {
+        if (v == null) return null;
+        return Math.max(0, Math.min(v, 10_000_000));
+    }
+
+    private static Long clampLong(Long v) {
+        if (v == null) return null;
+        return Math.max(0L, Math.min(v, 86_400_000L)); // не больше суток
+    }
+
     @PostMapping("/submit/{assignmentId}")
     public String submitWork(@PathVariable Long assignmentId,
                              @RequestParam String content,
+                             @RequestParam(required = false) Integer pasteEventCount,
+                             @RequestParam(required = false) Integer pastedChars,
+                             @RequestParam(required = false) Integer largestPasteChars,
+                             @RequestParam(required = false) Integer typedChars,
+                             @RequestParam(required = false) Integer correctionCount,
+                             @RequestParam(required = false) Long activeMs,
                              @AuthenticationPrincipal UserDetails userDetails,
                              RedirectAttributes redirectAttributes) {
         try {
@@ -234,7 +252,10 @@ public class StudentController {
                 return "redirect:/student/submit/" + assignmentId;
             }
 
-            submissionService.submitWork(student.getId(), assignmentId, content);
+            SubmissionProvenance provenance = new SubmissionProvenance(
+                    clampInt(pasteEventCount), clampInt(pastedChars), clampInt(largestPasteChars),
+                    clampInt(typedChars), clampInt(correctionCount), clampLong(activeMs));
+            submissionService.submitWork(student.getId(), assignmentId, content, provenance);
             redirectAttributes.addFlashAttribute("success", "Работа сдана и проверена AI!");
         } catch (Exception e) {
             log.error("Ошибка при отправке работы: {}", e.getMessage());

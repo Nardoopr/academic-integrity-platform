@@ -45,6 +45,30 @@ submission → model prediction → teacher decision (label) → labeled store
 
 This loop is the backbone of the "Now" and "Next" sections.
 
+## Guiding principle 2: provenance over detection
+
+Industry consensus as of 2026: content-only AI detectors are not reliable enough
+to be proof. OpenAI retired its own text classifier and now frames detector
+output as "a starting point for a conversation, not a conclusion," with **process
+evidence** (drafts, paste vs typing, revision history) mattering most; Turnitin's
+own false-positive rate climbs to ~1–20% on mixed/short work. So the durable moat
+is not a better detector alone — it's capturing *how* the work was produced.
+
+The detector becomes **one signal** in a provenance-first system:
+
+- **Process telemetry** — instrument the submission editor to record paste events,
+  typing bursts, pauses, total active time, and revision count. (This is exactly
+  what Grammarly Authorship and ClassGuard productise; a large 2025–2026 research
+  line shows keystroke dynamics reliably flag transcribed *and* paraphrased AI text.)
+- **Per-student stylometric fingerprint** — compare each new submission to the same
+  student's past *teacher-verified* work; divergence is a flag. Feeds directly off
+  the flywheel's accumulating per-student labels.
+- **Process-based code** — after a code submission, ask the student to explain what
+  each part does; an LLM checks the explanation against the code for consistency.
+  Oral/explain follow-ups are cited as the single most effective anti-AI measure.
+- **Watermark/provenance check** — detect SynthID-Text / C2PA signals when present
+  (near-certain when found; not yet universal). Forward-looking, low-effort hook.
+
 ---
 
 ## Now (current focus)
@@ -101,6 +125,26 @@ This loop is the backbone of the "Now" and "Next" sections.
 **8. Upgrade the code detector.**
 - TF-IDF + LogReg is a baseline. Move to a code-aware model (CodeBERT /
   GraphCodeBERT) and stop flagging clean competitive-programming code as AI.
+
+**9. Process telemetry on the submission editor.** ✅ shipped (first cut)
+- Records paste events + pasted chars (and largest single paste), typed chars,
+  corrections, and active editing time on the submission form; stored on
+  `Submission` and shown to the teacher as a "process evidence" block (e.g.
+  "Вставлено 99% текста") next to the ML score. Advisory only, never a verdict.
+- Next: per-student baseline, drag-drop/IME edge cases, and feeding these
+  signals into the combined risk view alongside the detector + teacher verdict.
+
+**10. File ingestion (PDF / DOCX / ODT / TXT).**
+- Apache Tika to extract text from uploads, then feed the existing detectors.
+  Where the format carries it (DOCX/Docs), mine metadata + revision history as
+  provenance. Note the trade-off: an uploaded finished file carries less process
+  signal than in-editor typing.
+
+**11. Process-based code "explain your solution".**
+- After a code submission, prompt the student to explain key fragments; an LLM
+  checks the explanation for consistency with the code. Ties into the existing
+  "call the student for an oral defense" recommendation — and can auto-generate
+  the viva questions.
 
 ## Later (productisation & scale)
 

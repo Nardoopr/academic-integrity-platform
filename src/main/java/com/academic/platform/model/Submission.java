@@ -63,4 +63,22 @@ public class Submission {
     private LocalDateTime verdictAt;          // когда преподаватель выставил вердикт
 
     private String modelVersion;              // какая версия модели сделала предсказание
+
+    // ── Provenance: телеметрия процесса написания (поведенческий сигнал) ──
+    private Integer pasteEventCount;   // сколько раз вставляли из буфера
+    private Integer pastedChars;       // всего символов вставлено
+    private Integer largestPasteChars; // самая большая одиночная вставка
+    private Integer typedChars;        // символов набрано вручную
+    private Integer correctionCount;   // правок (backspace/delete)
+    private Long activeMs;             // активное время редактирования, мс
+
+    /** Доля вставленного текста, % (null если телеметрии нет). Не персистится. */
+    public Integer getPastedPercent() {
+        if (pasteEventCount == null) return null;
+        int pasted = pastedChars == null ? 0 : pastedChars;
+        int typed = typedChars == null ? 0 : typedChars;
+        int total = pasted + typed;
+        if (total <= 0) return 0;
+        return (int) Math.round(pasted * 100.0 / total);
+    }
 }
