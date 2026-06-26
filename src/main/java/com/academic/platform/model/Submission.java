@@ -72,6 +72,14 @@ public class Submission {
     private Integer correctionCount;   // правок (backspace/delete)
     private Long activeMs;             // активное время редактирования, мс
 
+    // ── Provenance: метаданные загруженного документа (если сдавали файлом) ──
+    private String sourceFileName;     // имя файла
+    private String sourceFormat;       // PDF / DOCX / ODT / TXT ...
+    private String docAuthor;          // автор из метаданных документа
+    private String docApplication;     // приложение-создатель
+    private Integer docEditMinutes;    // суммарное время редактирования, мин
+    private Integer docRevisions;      // число ревизий
+
     /** Доля вставленного текста, % (null если телеметрии нет). Не персистится. */
     public Integer getPastedPercent() {
         if (pasteEventCount == null) return null;

@@ -134,11 +134,13 @@ The detector becomes **one signal** in a provenance-first system:
 - Next: per-student baseline, drag-drop/IME edge cases, and feeding these
   signals into the combined risk view alongside the detector + teacher verdict.
 
-**10. File ingestion (PDF / DOCX / ODT / TXT).**
-- Apache Tika to extract text from uploads, then feed the existing detectors.
-  Where the format carries it (DOCX/Docs), mine metadata + revision history as
-  provenance. Note the trade-off: an uploaded finished file carries less process
-  signal than in-editor typing.
+**10. File ingestion (PDF / DOCX / ODT / TXT).** ✅ shipped (first cut)
+- Apache Tika extracts text from uploads and feeds the existing detectors; the
+  student form takes a file as an alternative to typing. For Office/PDF formats
+  it mines metadata as provenance — author, producing application, edit time,
+  revision count — shown to the teacher in a "Файл и метаданные" block.
+- Next: surface revision-history / track-changes detail where present, and
+  combine the doc-metadata flags into the unified risk view.
 
 **11. Process-based code "explain your solution".**
 - After a code submission, prompt the student to explain key fragments; an LLM

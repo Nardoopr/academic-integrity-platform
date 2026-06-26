@@ -91,6 +91,18 @@
             <version>0.28.0</version>
         </dependency>
 
+        <!-- Apache Tika — извлечение текста и метаданных из PDF/DOCX/ODT/TXT -->
+        <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-core</artifactId>
+            <version>2.9.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-parsers-standard-package</artifactId>
+            <version>2.9.2</version>
+        </dependency>
+
         <!-- Валидация форм -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

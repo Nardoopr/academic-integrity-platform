@@ -1,5 +1,6 @@
 package com.academic.platform.service;
 
+import com.academic.platform.dto.DocumentExtraction;
 import com.academic.platform.dto.SubmissionProvenance;
 import com.academic.platform.model.*;
 import com.academic.platform.repository.*;
@@ -25,6 +26,12 @@ public class SubmissionService {
     @Transactional
     public Submission submitWork(Long studentId, Long assignmentId, String content,
                                  SubmissionProvenance provenance) {
+        return submitWork(studentId, assignmentId, content, provenance, null);
+    }
+
+    @Transactional
+    public Submission submitWork(Long studentId, Long assignmentId, String content,
+                                 SubmissionProvenance provenance, DocumentExtraction document) {
         User student = userRepository.findById(studentId)
                 .orElseThrow(() -> new RuntimeException("Студент не найден"));
 
@@ -48,6 +55,15 @@ public class SubmissionService {
                     .typedChars(provenance.typedChars())
                     .correctionCount(provenance.correctionCount())
                     .activeMs(provenance.activeMs());
+        }
+
+        if (document != null) {
+            builder.sourceFileName(document.fileName())
+                    .sourceFormat(document.format())
+                    .docAuthor(document.author())
+                    .docApplication(document.application())
+                    .docEditMinutes(document.editMinutes())
+                    .docRevisions(document.revisions());
         }
 
         Submission submission = builder.build();
