@@ -3,6 +3,7 @@ package com.academic.platform.ml;
 import com.academic.platform.config.DetectionPolicy;
 import com.academic.platform.dto.RiskAssessment;
 import com.academic.platform.dto.RiskAssessment.RiskFactor;
+import com.academic.platform.model.AssignmentType;
 import com.academic.platform.model.Submission;
 import org.springframework.stereotype.Component;
 
@@ -27,6 +28,11 @@ public class RiskAssessor {
         this.policy = policy;
     }
 
+    private static String domainOf(Submission s) {
+        return (s.getAssignment() != null && s.getAssignment().getType() == AssignmentType.CODE)
+                ? "code" : "essay";
+    }
+
     public RiskAssessment assess(Submission s) {
         List<RiskFactor> factors = new ArrayList<>();
         double risk = 0;
@@ -35,7 +41,7 @@ public class RiskAssessor {
         Integer ai = s.getAiWrittenPercent();
         if (ai != null) {
             risk = ai;
-            int decide = policy.decisionPercent();   // граница «обвинения» — общая с FeedbackMessages
+            int decide = policy.decisionPercent(domainOf(s));   // порог по домену работы
             if (ai >= decide) factors.add(new RiskFactor("high", "Модель: высокая вероятность ИИ (" + ai + "%)"));
             else if (ai >= decide / 2) factors.add(new RiskFactor("medium", "Модель: смешанные признаки (" + ai + "%)"));
             else factors.add(new RiskFactor("low", "Модель: похоже на самостоятельную работу (" + ai + "%)"));

@@ -3,6 +3,7 @@ package com.academic.platform.service;
 import com.academic.platform.config.DetectionPolicy;
 import com.academic.platform.dto.ModelQuality;
 import com.academic.platform.dto.ModelQuality.LabeledExample;
+import com.academic.platform.model.AssignmentType;
 import com.academic.platform.model.Submission;
 import com.academic.platform.model.TeacherVerdict;
 import com.academic.platform.repository.SubmissionRepository;
@@ -40,7 +41,7 @@ public class ModelQualityService {
             }
             Integer pred = s.getAiWrittenPercent();
             if (pred == null) continue; // нет предсказания модели — не оцениваем
-            boolean modelAi = pred >= policy.decisionPercent();
+            boolean modelAi = pred >= policy.decisionPercent(domainOf(s));
             boolean truthAi = v == TeacherVerdict.AI;
             if (modelAi && truthAi) tp++;
             else if (modelAi) fp++;
@@ -69,7 +70,8 @@ public class ModelQualityService {
         TeacherVerdict v = s.getTeacherVerdict();
         Integer pred = s.getAiWrittenPercent();
         boolean binary = v == TeacherVerdict.AI || v == TeacherVerdict.HUMAN;
-        boolean agreed = binary && pred != null && (pred >= policy.decisionPercent()) == (v == TeacherVerdict.AI);
+        boolean agreed = binary && pred != null
+                && (pred >= policy.decisionPercent(domainOf(s))) == (v == TeacherVerdict.AI);
         String content = s.getContent() == null ? "" : s.getContent();
         String snippet = content.length() > 90 ? content.substring(0, 90) + "…" : content;
         return new LabeledExample(s.getId(), s.getModelVersion(), pred,
@@ -78,5 +80,10 @@ public class ModelQualityService {
 
     private static Integer pct(int part, int whole) {
         return (int) Math.round(part * 100.0 / whole);
+    }
+
+    private static String domainOf(Submission s) {
+        return (s.getAssignment() != null && s.getAssignment().getType() == AssignmentType.CODE)
+                ? "code" : "essay";
     }
 }

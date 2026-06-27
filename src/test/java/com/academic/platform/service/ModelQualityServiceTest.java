@@ -20,8 +20,8 @@ import static org.mockito.Mockito.when;
 class ModelQualityServiceTest {
 
     private final SubmissionRepository repo = mock(SubmissionRepository.class);
-    // порог решения 0.80 (= decisionPercent 80)
-    private final ModelQualityService service = new ModelQualityService(repo, new DetectionPolicy(0.80));
+    // порог решения 0.80 (essay/code; в тестах работы без assignment → домен essay)
+    private final ModelQualityService service = new ModelQualityService(repo, new DetectionPolicy(0.80, 0.80));
 
     private static Submission labeled(Integer predicted, TeacherVerdict verdict) {
         return Submission.builder()

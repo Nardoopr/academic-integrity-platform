@@ -148,7 +148,7 @@ public class EssayDetectorService {
             }
 
             double docScore = aggregate(chunks);
-            DetectionResult base = FeedbackMessages.build(docScore, "essay", policy.decisionPercent());
+            DetectionResult base = FeedbackMessages.build(docScore, "essay", policy.decisionPercent("essay"));
             if (base == null) return null;
 
             List<DetectionSpan> spans = new ArrayList<>(chunks.size());

@@ -4,33 +4,38 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * Единый источник истины для порога решения «работа считается ИИ».
+ * Единый источник истины для порога решения «работа считается ИИ» — ОТДЕЛЬНО по
+ * доменам, потому что бенчмарк показал разное поведение:
+ *  - код: FPR хорошо чинится порогом → ~0.75 даёт ~0.8% ложных обвинений;
+ *  - эссе: модель переуверенная, порог почти не двигает FPR (пол ~6%), поэтому
+ *    держим высокий порог и НЕ полагаемся на авто-вердикт (см. provenance + вердикт).
  *
- * Это точка, в которой платформа реально флагует/обвиняет — её и подбирает
- * {@code ml/eval/correctness_eval.py} под бюджет ложных срабатываний. Раньше
- * порог был зашит в нескольких местах (тиры FeedbackMessages, оценка качества).
- * Теперь — одно конфигурируемое значение {@code ml.decision-threshold}.
- *
- * Дефолт 0.80 сохраняет прежнее поведение (тиры 80/60/40/20).
+ * Значения подбираются {@code ml/eval/benchmark.py} под бюджет ложных обвинений.
  */
 @Component
 public class DetectionPolicy {
 
-    private final int decisionPercent;
+    private final int essayPercent;
+    private final int codePercent;
 
-    public DetectionPolicy(@Value("${ml.decision-threshold:0.80}") double threshold) {
-        // здравый диапазон: не флагуем ниже 50% и не требуем нереальных 100%
-        double clamped = Math.max(0.50, Math.min(0.99, threshold));
-        this.decisionPercent = (int) Math.round(clamped * 100);
+    public DetectionPolicy(
+            @Value("${ml.decision-threshold.essay:0.90}") double essay,
+            @Value("${ml.decision-threshold.code:0.75}") double code) {
+        this.essayPercent = toPercent(essay);
+        this.codePercent = toPercent(code);
     }
 
-    /** Порог решения в процентах (например, 80). */
-    public int decisionPercent() {
-        return decisionPercent;
+    private static int toPercent(double t) {
+        double clamped = Math.max(0.50, Math.min(0.99, t));
+        return (int) Math.round(clamped * 100);
     }
 
-    /** Считает ли модель работу ИИ при данной вероятности (в %). */
-    public boolean isAi(int aiPercent) {
-        return aiPercent >= decisionPercent;
+    /** Порог решения «работа = ИИ» в % для домена ("code" → код, иначе эссе). */
+    public int decisionPercent(String domain) {
+        return "code".equals(domain) ? codePercent : essayPercent;
+    }
+
+    public boolean isAi(int aiPercent, String domain) {
+        return aiPercent >= decisionPercent(domain);
     }
 }

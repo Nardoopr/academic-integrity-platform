@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RiskAssessorTest {
 
     private static String modelSeverity(int aiPercent, double threshold) {
-        RiskAssessor ra = new RiskAssessor(new DetectionPolicy(threshold));
+        RiskAssessor ra = new RiskAssessor(new DetectionPolicy(threshold, threshold));
         Submission s = Submission.builder().aiWrittenPercent(aiPercent).content("x").build();
         RiskAssessment r = ra.assess(s);
         return r.factors().get(0).severity(); // первый фактор — всегда модельный

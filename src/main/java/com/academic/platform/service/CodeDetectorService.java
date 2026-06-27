@@ -82,7 +82,7 @@ public class CodeDetectorService {
                             .orElse(result.get(0))
                             .getValue();
                     double aiProb = extractAiProbability(probsValue);
-                    return FeedbackMessages.build(aiProb, "code", policy.decisionPercent());
+                    return FeedbackMessages.build(aiProb, "code", policy.decisionPercent("code"));
                 }
             }
         } catch (Throwable t) {
