@@ -80,6 +80,25 @@ python eval/correctness_eval.py --csv labeled-data.csv --max-fpr 0.02
 дороже, чем пропустить ИИ. Так замыкается петля: метки учителей → измеренная
 правильность → выбранный порог.
 
+## Большой бенчмарк (`eval/benchmark.py`)
+
+Крупномасштабная оценка детектора на сбалансированном наборе с упором на ложные
+срабатывания (обвинение человека). Реальный режим читает
+`data/processed/<task>/test.csv`, сэмплит нужный сплит, прогоняет ONNX-модель и
+печатает: sweep порогов, рекомендованный порог под бюджет FPR, разбивку по
+источникам, и примеры FP/FN.
+
+```bash
+# на вашей машине с моделью и данными:
+python eval/benchmark.py --task essay --n-ai 2000 --n-human 3000 --max-fpr 0.02
+python eval/benchmark.py --task code  --n-ai 2000 --n-human 3000 --max-fpr 0.05
+
+# демонстрация формата без модели (синтетические, НЕ настоящие оценки):
+python eval/benchmark.py --task essay --synthetic --n-ai 2000 --n-human 3000
+```
+
+Отчёты сохраняются в `eval/results/benchmark_<task>.{md,json}`.
+
 ## Структура
 
 ```
