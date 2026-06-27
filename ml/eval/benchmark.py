@@ -291,8 +291,14 @@ def main():
     ap.add_argument("--max-fpr", type=float, default=0.02)
     ap.add_argument("--synthetic", action="store_true", help="self-contained demo, fake scores")
     ap.add_argument("--csv", default=None, help="override test CSV path (real mode)")
+    ap.add_argument("--root", default=None, help="repo root holding models/ and ml/data/ (real mode)")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
+
+    if args.root:  # run against another checkout's models + data
+        global ROOT, RESULTS
+        ROOT = Path(args.root).resolve()
+        RESULTS = ROOT / "ml/eval/results"
 
     if args.synthetic:
         items = synthesize(args.task, args.n_ai, args.n_human, args.seed)
