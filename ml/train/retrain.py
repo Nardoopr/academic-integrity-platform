@@ -32,24 +32,28 @@ PROJECT = ROOT.parent
 sys.path.insert(0, str(ROOT / "eval"))
 import benchmark  # noqa: E402  (stdlib-only at import time)
 
-TASKS = {
-    "code": {
-        "train": ROOT / "train" / "train_code_logreg.py",
-        "export": ROOT / "export" / "export_code_to_onnx.py",
-        "data": ROOT / "data" / "processed" / "code",
-        "text_col": "code",
-        "onnx": PROJECT / "src/main/resources/models/code_model.onnx",
-        "model_version": "code_v1",
-    },
-    "essay": {
-        "train": ROOT / "train" / "train_essay_bert.py",
-        "export": ROOT / "export" / "export_essay_to_onnx.py",
-        "data": ROOT / "data" / "processed" / "essay",
-        "text_col": "text",
-        "onnx": PROJECT / "src/main/resources/models/essay_model.onnx",
-        "model_version": "essay_v3",
-    },
-}
+def build_tasks(root_ml, project):
+    return {
+        "code": {
+            "train": root_ml / "train" / "train_code_logreg.py",
+            "export": root_ml / "export" / "export_code_to_onnx.py",
+            "data": root_ml / "data" / "processed" / "code",
+            "text_col": "code",
+            "onnx": project / "src/main/resources/models/code_model.onnx",
+            "model_version": "code_v1",
+        },
+        "essay": {
+            "train": root_ml / "train" / "train_essay_bert.py",
+            "export": root_ml / "export" / "export_essay_to_onnx.py",
+            "data": root_ml / "data" / "processed" / "essay",
+            "text_col": "text",
+            "onnx": project / "src/main/resources/models/essay_model.onnx",
+            "model_version": "essay_v3",
+        },
+    }
+
+
+TASKS = build_tasks(ROOT, PROJECT)
 
 
 def _pct(v):
@@ -128,6 +132,7 @@ def evaluate(task, samples, threshold):
 
 
 def main():
+    global ROOT, PROJECT, TASKS
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--task", choices=list(TASKS), required=True)
     ap.add_argument("--labeled", default=str(PROJECT / "labeled-data.csv"),
@@ -138,9 +143,17 @@ def main():
                     help="operating threshold for the champion/challenger comparison")
     ap.add_argument("--max-fpr", type=float, default=0.02)
     ap.add_argument("--no-merge", action="store_true", help="retrain on base data only")
+    ap.add_argument("--root", default=None, help="repo root holding models/ and ml/data/")
     ap.add_argument("--promote", action="store_true",
                     help="actually swap the model if the gate passes (default: dry run)")
     args = ap.parse_args()
+
+    if args.root:  # run against another checkout (its scripts, data, models)
+        PROJECT = Path(args.root).resolve()
+        ROOT = PROJECT / "ml"
+        TASKS = build_tasks(ROOT, PROJECT)
+        benchmark.ROOT = PROJECT
+        benchmark.RESULTS = PROJECT / "ml/eval/results"
 
     cfg = TASKS[args.task]
     if not cfg["onnx"].exists():
@@ -155,48 +168,52 @@ def main():
 
     champ_backup = cfg["onnx"].with_suffix(".onnx.champion")
     shutil.copy2(cfg["onnx"], champ_backup)
-
-    train_backup = None
-    if not args.no_merge:
-        print("\n[2/4] Folding in platform labels…")
-        _, train_backup = merge_platform_labels(args.task, args.labeled)
-
+    kept_challenger = False
     try:
-        print("\n[3/4] Training CHALLENGER…")
-        t0 = time.time()
-        run(cfg["train"])
-        run(cfg["export"])
-        print(f"trained in {time.time() - t0:.0f}s")
+        train_backup = None
+        if not args.no_merge:
+            print("\n[2/4] Folding in platform labels...")
+            _, train_backup = merge_platform_labels(args.task, args.labeled)
+        try:
+            print("\n[3/4] Training CHALLENGER...")
+            t0 = time.time()
+            run(cfg["train"])
+            run(cfg["export"])
+            print(f"trained in {time.time() - t0:.0f}s")
+            print("\n[4/4] Evaluating CHALLENGER...")
+            challenger = evaluate(args.task, samples, args.threshold)
+        finally:
+            if train_backup:  # always restore the original training file
+                shutil.move(str(train_backup), str(train_backup).removesuffix(".bak"))
 
-        print("\n[4/4] Evaluating CHALLENGER…")
-        challenger = evaluate(args.task, samples, args.threshold)
-    finally:
-        if train_backup:  # always restore the original training file
-            shutil.move(str(train_backup), str(train_backup).removesuffix(".bak"))
+        promote, reasons = decide_promotion(champion, challenger, args.max_fpr)
 
-    promote, reasons = decide_promotion(champion, challenger, args.max_fpr)
+        print("\n" + "=" * 64)
+        print(f"CHAMPION   : FPR {_pct(champion['fpr'])}  recall {_pct(champion['recall'])}  "
+              f"F1 {champion['f1']}")
+        print(f"CHALLENGER : FPR {_pct(challenger['fpr'])}  recall {_pct(challenger['recall'])}  "
+              f"F1 {challenger['f1']}")
+        print(f"DECISION   : {'PROMOTE' if promote else 'KEEP CHAMPION'}")
+        for r in reasons:
+            print(f"  - {r}")
+        print("=" * 64)
 
-    print("\n" + "=" * 64)
-    print(f"CHAMPION   : FPR {_pct(champion['fpr'])}  recall {_pct(champion['recall'])}  "
-          f"F1 {champion['f1']}")
-    print(f"CHALLENGER : FPR {_pct(challenger['fpr'])}  recall {_pct(challenger['recall'])}  "
-          f"F1 {challenger['f1']}")
-    print(f"DECISION   : {'PROMOTE' if promote else 'KEEP CHAMPION'}")
-    for r in reasons:
-        print(f"  - {r}")
-    print("=" * 64)
-
-    if promote and args.promote:
-        archive = ROOT / "runs" / f"{args.task}_champion_{int(time.time())}.onnx"
-        archive.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(champ_backup), str(archive))
-        print(f"Promoted challenger. Previous champion archived → {archive}")
-    else:
-        shutil.move(str(champ_backup), str(cfg["onnx"]))  # restore champion
-        if promote:
+        if promote and args.promote:
+            archive = ROOT / "runs" / f"{args.task}_champion_{int(time.time())}.onnx"
+            archive.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(str(champ_backup), str(archive))
+            kept_challenger = True
+            print(f"Promoted challenger. Previous champion archived -> {archive}")
+        elif promote:
             print("Gate passed, but --promote not set: champion restored (dry run).")
         else:
             print("Gate failed: champion restored.")
+    finally:
+        # на любой исход/сбой: если не приняли челленджера — вернуть чемпиона
+        if not kept_challenger:
+            shutil.copy2(str(champ_backup), str(cfg["onnx"]))
+        if champ_backup.exists():
+            champ_backup.unlink()
     return 0
 
 

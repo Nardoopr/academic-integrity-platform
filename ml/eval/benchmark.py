@@ -257,6 +257,10 @@ def render_md(rep):
 
     rc, df = rep["recommended"], rep["default_0_50"]
     L.append(f"\n## Recommended operating point: threshold = **{rc['threshold']:.2f}**\n")
+    if rc["fpr"] is not None and rc["fpr"] > rep["max_fpr"]:
+        L.append(f"> (!) **No threshold meets the FP budget of {rep['max_fpr']:.0%}.** This is the "
+                 f"lowest-FPR point ({fmt(rc['fpr'], True).strip()}); the model cannot be operated "
+                 f"within budget by threshold alone — retraining / probability calibration is needed.\n")
     L.append(f"- precision **{fmt(rc['precision'], True)}**, recall **{fmt(rc['recall'], True)}**, "
              f"FPR **{fmt(rc['fpr'], True)}**, F1 {fmt(rc['f1'])}, accuracy {fmt(rc['accuracy'], True)}")
     L.append(f"- **{rc['fp']} humans wrongly flagged** (false positives), "
