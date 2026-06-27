@@ -2,13 +2,18 @@ package com.academic.platform.controller;
 
 import com.academic.platform.model.*;
 import com.academic.platform.repository.*;
+import com.academic.platform.service.ModelQualityService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -24,6 +29,7 @@ public class AdminController {
     private final AssignmentRepository assignmentRepository;
     private final SubmissionRepository submissionRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ModelQualityService modelQualityService;
 
     @GetMapping("/dashboard")
     public String dashboard(@RequestParam(required = false) String roleFilter,
@@ -47,6 +53,45 @@ public class AdminController {
         model.addAttribute("roleFilter", roleFilter);
         model.addAttribute("q", q);
         return "admin/dashboard";
+    }
+
+    /** Качество детектора на реальных вердиктах + датасет для переобучения. */
+    @GetMapping("/model-quality")
+    public String modelQuality(Model model) {
+        model.addAttribute("mq", modelQualityService.compute());
+        return "admin/model-quality";
+    }
+
+    /** Экспорт размеченных преподавателями работ (CSV) для переобучения модели. */
+    @GetMapping(value = "/labeled-data.csv", produces = "text/csv")
+    @ResponseBody
+    public ResponseEntity<String> exportLabeledData() {
+        List<Submission> labeled = submissionRepository.findByTeacherVerdictIsNotNull();
+        StringBuilder sb = new StringBuilder();
+        sb.append("id,model_version,predicted_ai_percent,teacher_verdict,verdict_at,")
+          .append("paste_event_count,pasted_percent,source_format,content_length,content\n");
+        for (Submission s : labeled) {
+            sb.append(s.getId()).append(',')
+              .append(csv(s.getModelVersion())).append(',')
+              .append(s.getAiWrittenPercent() == null ? "" : s.getAiWrittenPercent()).append(',')
+              .append(csv(s.getTeacherVerdict() == null ? null : s.getTeacherVerdict().name())).append(',')
+              .append(csv(s.getVerdictAt() == null ? null : s.getVerdictAt().toString())).append(',')
+              .append(s.getPasteEventCount() == null ? "" : s.getPasteEventCount()).append(',')
+              .append(s.getPastedPercent() == null ? "" : s.getPastedPercent()).append(',')
+              .append(csv(s.getSourceFormat())).append(',')
+              .append(s.getContent() == null ? 0 : s.getContent().length()).append(',')
+              .append(csv(s.getContent())).append('\n');
+        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"labeled-data.csv\"")
+                .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+                .body(sb.toString());
+    }
+
+    /** Экранирование поля для CSV (кавычки, запятые, переводы строк). */
+    private static String csv(String v) {
+        if (v == null) return "";
+        return "\"" + v.replace("\"", "\"\"") + "\"";
     }
 
     @PostMapping("/teacher/{id}/subjects")

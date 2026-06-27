@@ -102,6 +102,13 @@ The detector becomes **one signal** in a provenance-first system:
 
 ## Next (after the loop closes)
 
+**4b. Model-quality view + labeled-data export.** ✅ shipped (first cut)
+- Admin "Качество модели" page measures detector-vs-teacher agreement on real
+  labels (confusion matrix, accuracy/precision/recall on production data) and
+  exports the accumulated labels as CSV (`/admin/labeled-data.csv`) to feed
+  retraining — the first concrete turn of the flywheel. Metric math covered by
+  unit tests (`ModelQualityServiceTest`). Next: wire the CSV into a retrain job (#5).
+
 **5. Retraining pipeline.**
 - Scheduled job that folds accumulated teacher-labeled data into the training
   set, retrains, and evaluates on a frozen holdout.

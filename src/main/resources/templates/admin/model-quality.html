@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Качество модели')}"></head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <a href="/admin/dashboard" class="btn btn-link text-decoration-none mb-3 px-0">
+        <i class="bi bi-arrow-left me-1"></i>К панели администратора
+    </a>
+
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div>
+            <h3 class="fw-bold mb-1"><i class="bi bi-graph-up-arrow me-2"></i>Качество модели</h3>
+            <p class="text-muted mb-0">
+                Согласие детектора с вердиктами преподавателей на реальных работах.
+                Каждая метка делает следующую версию модели точнее.
+            </p>
+        </div>
+        <a href="/admin/labeled-data.csv" class="btn btn-outline-primary"
+           th:classappend="${mq.totalLabeled == 0} ? 'disabled' : ''">
+            <i class="bi bi-download me-1"></i>Экспорт датасета (CSV)
+        </a>
+    </div>
+
+    <!-- Пустое состояние -->
+    <div th:if="${mq.totalLabeled == 0}" class="card">
+        <div class="card-body text-center text-muted py-5">
+            <div class="display-6 mb-2"><i class="bi bi-inbox"></i></div>
+            <h5>Пока нет размеченных работ</h5>
+            <p class="mb-0">
+                Когда преподаватели начнут отмечать работы (кнопки «Это ИИ / человек»
+                на странице проверки), здесь появится качество модели и датасет для переобучения.
+            </p>
+        </div>
+    </div>
+
+    <div th:unless="${mq.totalLabeled == 0}">
+        <!-- Метрики -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="card h-100"><div class="card-body py-3">
+                    <div class="text-muted small mb-1">Размечено всего</div>
+                    <div class="fs-3 fw-bold" th:text="${mq.totalLabeled}">0</div>
+                    <div class="small text-muted">из них для оценки: <b th:text="${mq.evaluable}">0</b></div>
+                </div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card h-100"><div class="card-body py-3">
+                    <div class="text-muted small mb-1">Согласие с учителями</div>
+                    <div class="fs-3 fw-bold"
+                         th:classappend="${mq.agreementPct == null} ? '' : (${mq.agreementPct >= 80} ? 'text-success' : (${mq.agreementPct >= 60} ? 'text-warning' : 'text-danger'))"
+                         th:text="${mq.agreementPct != null ? mq.agreementPct + '%' : '—'}">—</div>
+                    <div class="small text-muted">accuracy на реальных данных</div>
+                </div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card h-100"><div class="card-body py-3">
+                    <div class="text-muted small mb-1">Precision (ИИ)</div>
+                    <div class="fs-3 fw-bold" th:text="${mq.precisionPct != null ? mq.precisionPct + '%' : '—'}">—</div>
+                    <div class="small text-muted">из помеченных ИИ — верно</div>
+                </div></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card h-100"><div class="card-body py-3">
+                    <div class="text-muted small mb-1">Recall (ИИ)</div>
+                    <div class="fs-3 fw-bold" th:text="${mq.recallPct != null ? mq.recallPct + '%' : '—'}">—</div>
+                    <div class="small text-muted">из настоящих ИИ — поймано</div>
+                </div></div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Матрица ошибок -->
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header"><i class="bi bi-grid-3x3 me-2"></i>Матрица ошибок</div>
+                    <div class="card-body">
+                        <table class="table table-bordered text-center mb-2 align-middle">
+                            <thead>
+                                <tr>
+                                    <th class="bg-light"></th>
+                                    <th class="bg-light small">Учитель: ИИ</th>
+                                    <th class="bg-light small">Учитель: человек</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th class="bg-light small">Модель: ИИ</th>
+                                    <td class="table-success fw-bold" th:text="${mq.tp}">0</td>
+                                    <td class="table-danger fw-bold" th:text="${mq.fp}">0</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light small">Модель: человек</th>
+                                    <td class="table-danger fw-bold" th:text="${mq.fn}">0</td>
+                                    <td class="table-success fw-bold" th:text="${mq.tn}">0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="small text-muted">
+                            Порог решения — 50%. По диагонали (зелёное) — совпадения,
+                            вне диагонали (красное) — расхождения: <b th:text="${mq.fp}">0</b> ложных
+                            обвинений и <b th:text="${mq.fn}">0</b> пропусков ИИ.
+                        </div>
+                        <div class="small text-muted mt-2" th:if="${mq.mixedOrUnsure > 0}">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Ещё <b th:text="${mq.mixedOrUnsure}">0</b> работ помечены «Частично / Не уверен» —
+                            они вне бинарной оценки, но идут в датасет.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Недавние метки -->
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header"><i class="bi bi-clock-history me-2"></i>Недавние метки</div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive" style="max-height: 360px; overflow-y:auto;">
+                            <table class="table table-sm mb-0 align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="small">Модель %</th>
+                                        <th class="small">Вердикт</th>
+                                        <th class="small">Итог</th>
+                                        <th class="small">Фрагмент</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="ex : ${mq.recent}"
+                                        th:with="binary=${ex.teacherVerdict == 'AI' or ex.teacherVerdict == 'HUMAN'}">
+                                        <td class="small" th:text="${ex.predictedAiPercent != null ? ex.predictedAiPercent + '%' : '—'}">—</td>
+                                        <td class="small">
+                                            <span class="badge"
+                                                  th:classappend="${ex.teacherVerdict == 'AI' ? 'bg-danger' : (ex.teacherVerdict == 'HUMAN' ? 'bg-success' : (ex.teacherVerdict == 'MIXED' ? 'bg-warning text-dark' : 'bg-secondary'))}"
+                                                  th:text="${ex.teacherVerdict == 'AI' ? 'ИИ' : (ex.teacherVerdict == 'HUMAN' ? 'Человек' : (ex.teacherVerdict == 'MIXED' ? 'Частично' : 'Не уверен'))}">v</span>
+                                        </td>
+                                        <td class="small">
+                                            <span th:if="${binary}">
+                                                <i class="bi" th:classappend="${ex.agreed ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'}"></i>
+                                            </span>
+                                            <span th:unless="${binary}" class="text-muted">—</span>
+                                        </td>
+                                        <td class="small text-muted text-truncate" style="max-width: 220px;"
+                                            th:text="${ex.snippet}">…</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-muted small mt-3 mb-0">
+            <i class="bi bi-info-circle me-1"></i>
+            Метрики считаются по вердиктам «ИИ / человек» там, где есть предсказание модели.
+            Экспортируйте CSV и дообучите детектор на накопленных метках — это и есть петля улучшения.
+        </p>
+    </div>
+</main>
+
+<footer class="text-center text-muted small py-4">Academic Integrity Platform</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
