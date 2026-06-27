@@ -12,31 +12,42 @@ public final class FeedbackMessages {
 
     private FeedbackMessages() {}
 
-    public static DetectionResult build(double aiProbability, String domain) {
+    /**
+     * @param decisionPercent порог «уверенно ИИ» (из DetectionPolicy). Нижние
+     *        тиры берутся как 0.75 / 0.50 / 0.25 от него, поэтому весь градиент
+     *        обвинения масштабируется одним калиброванным числом. При 80 это
+     *        прежние 80/60/40/20.
+     */
+    public static DetectionResult build(double aiProbability, String domain, int decisionPercent) {
         int aiPercent = (int) Math.round(aiProbability * 100);
         int qualityScore = 100 - aiPercent; // чем больше похоже на человека, тем выше «authenticity»
+
+        int tConfident = decisionPercent;
+        int tHigh = (int) Math.round(decisionPercent * 0.75);
+        int tMixed = (int) Math.round(decisionPercent * 0.50);
+        int tMinor = (int) Math.round(decisionPercent * 0.25);
 
         String feedback;
         String aiIndicators;
         String humanIndicators;
         String recommendation;
 
-        if (aiPercent >= 80) {
+        if (aiPercent >= tConfident) {
             feedback = "Модель с высокой уверенностью определила, что работа написана ИИ.";
             aiIndicators = "Характерная для LLM структура, равномерный стиль, клишированные формулировки.";
             humanIndicators = "Признаков индивидуального стиля не обнаружено.";
             recommendation = "Рекомендуется вызвать студента на устную защиту работы.";
-        } else if (aiPercent >= 60) {
+        } else if (aiPercent >= tHigh) {
             feedback = "Высокая вероятность использования ИИ при написании работы.";
             aiIndicators = "Заметны шаблонные конструкции и стилистическая равномерность, типичные для LLM.";
             humanIndicators = "Присутствуют отдельные элементы, возможно написанные человеком или отредактированные.";
             recommendation = "Стоит уточнить у студента происхождение работы.";
-        } else if (aiPercent >= 40) {
+        } else if (aiPercent >= tMixed) {
             feedback = "Смешанные признаки. Возможно частичное использование ИИ или редактирование AI-текста.";
             aiIndicators = "Есть фрагменты с признаками генерации LLM.";
             humanIndicators = "Есть признаки собственного стиля и неравномерность изложения.";
             recommendation = "Задайте студенту уточняющие вопросы по работе.";
-        } else if (aiPercent >= 20) {
+        } else if (aiPercent >= tMinor) {
             feedback = "Работа скорее всего написана самостоятельно, незначительные признаки AI-подсказок возможны.";
             aiIndicators = "Минимальные признаки шаблонности.";
             humanIndicators = "Индивидуальный стиль, вариативность формулировок.";

@@ -6,6 +6,7 @@ import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
+import com.academic.platform.config.DetectionPolicy;
 import com.academic.platform.dto.DetectionResult;
 import com.academic.platform.dto.DetectionSpan;
 import com.academic.platform.ml.FeedbackMessages;
@@ -38,6 +39,7 @@ public class EssayDetectorService {
     private static final int MAX_CHUNKS = 64;
 
     private final ModelResourceLoader loader;
+    private final DetectionPolicy policy;
     private final String modelPath;
     private final String tokenizerPath;
 
@@ -51,9 +53,11 @@ public class EssayDetectorService {
 
     public EssayDetectorService(
             ModelResourceLoader loader,
+            DetectionPolicy policy,
             @Value("${ml.essay.model-path}") String modelPath,
             @Value("${ml.essay.tokenizer-path}") String tokenizerPath) {
         this.loader = loader;
+        this.policy = policy;
         this.modelPath = modelPath;
         this.tokenizerPath = tokenizerPath;
     }
@@ -144,7 +148,7 @@ public class EssayDetectorService {
             }
 
             double docScore = aggregate(chunks);
-            DetectionResult base = FeedbackMessages.build(docScore, "essay");
+            DetectionResult base = FeedbackMessages.build(docScore, "essay", policy.decisionPercent());
             if (base == null) return null;
 
             List<DetectionSpan> spans = new ArrayList<>(chunks.size());

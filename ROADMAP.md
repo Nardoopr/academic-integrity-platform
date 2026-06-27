@@ -87,8 +87,12 @@ The detector becomes **one signal** in a provenance-first system:
   and recommends the operating point that maximizes recall while keeping the
   false-positive rate (wrongful accusations) within a budget. Decision logic
   unit-checked.
-- Next: feed the recommended threshold back into the app (config value) and
-  replace the hardcoded 20/40/60/80 % tiers in `FeedbackMessages`.
+- ✅ Wired into the app: single `DetectionPolicy` (config `ml.decision-threshold`,
+  default 0.80 = prior behavior) drives the accusation tier in `FeedbackMessages`
+  and the decision point in `ModelQualityService`. Set the value
+  `correctness_eval.py` recommends and the whole app moves together — no code
+  change. Covered by `FeedbackMessagesTest` (threshold controls the
+  "call for oral defense" boundary).
 
 **3. Honesty & maturity pass.**
 - README now matches reality (done: removed phantom plagiarism, fixed Java

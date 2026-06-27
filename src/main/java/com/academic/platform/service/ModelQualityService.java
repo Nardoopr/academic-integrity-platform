@@ -1,5 +1,6 @@
 package com.academic.platform.service;
 
+import com.academic.platform.config.DetectionPolicy;
 import com.academic.platform.dto.ModelQuality;
 import com.academic.platform.dto.ModelQuality.LabeledExample;
 import com.academic.platform.model.Submission;
@@ -21,11 +22,10 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ModelQualityService {
 
-    /** Порог принятия решения «модель считает работу ИИ». */
-    private static final int DECISION_THRESHOLD = 50;
     private static final int RECENT_LIMIT = 25;
 
     private final SubmissionRepository submissionRepository;
+    private final DetectionPolicy policy;
 
     public ModelQuality compute() {
         List<Submission> labeled = submissionRepository.findByTeacherVerdictIsNotNull();
@@ -40,7 +40,7 @@ public class ModelQualityService {
             }
             Integer pred = s.getAiWrittenPercent();
             if (pred == null) continue; // нет предсказания модели — не оцениваем
-            boolean modelAi = pred >= DECISION_THRESHOLD;
+            boolean modelAi = pred >= policy.decisionPercent();
             boolean truthAi = v == TeacherVerdict.AI;
             if (modelAi && truthAi) tp++;
             else if (modelAi) fp++;
@@ -69,7 +69,7 @@ public class ModelQualityService {
         TeacherVerdict v = s.getTeacherVerdict();
         Integer pred = s.getAiWrittenPercent();
         boolean binary = v == TeacherVerdict.AI || v == TeacherVerdict.HUMAN;
-        boolean agreed = binary && pred != null && (pred >= DECISION_THRESHOLD) == (v == TeacherVerdict.AI);
+        boolean agreed = binary && pred != null && (pred >= policy.decisionPercent()) == (v == TeacherVerdict.AI);
         String content = s.getContent() == null ? "" : s.getContent();
         String snippet = content.length() > 90 ? content.substring(0, 90) + "…" : content;
         return new LabeledExample(s.getId(), s.getModelVersion(), pred,

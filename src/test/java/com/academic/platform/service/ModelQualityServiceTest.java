@@ -1,5 +1,6 @@
 package com.academic.platform.service;
 
+import com.academic.platform.config.DetectionPolicy;
 import com.academic.platform.dto.ModelQuality;
 import com.academic.platform.model.Submission;
 import com.academic.platform.model.TeacherVerdict;
@@ -19,7 +20,8 @@ import static org.mockito.Mockito.when;
 class ModelQualityServiceTest {
 
     private final SubmissionRepository repo = mock(SubmissionRepository.class);
-    private final ModelQualityService service = new ModelQualityService(repo);
+    // порог решения 0.80 (= decisionPercent 80)
+    private final ModelQualityService service = new ModelQualityService(repo, new DetectionPolicy(0.80));
 
     private static Submission labeled(Integer predicted, TeacherVerdict verdict) {
         return Submission.builder()
@@ -70,11 +72,11 @@ class ModelQualityServiceTest {
     }
 
     @Test
-    void appliesFiftyPercentDecisionThreshold() {
-        // ровно на пороге 50% считается как «модель: ИИ»
+    void appliesConfiguredDecisionThreshold() {
+        // порог из DetectionPolicy(0.80): ровно на 80% — «модель: ИИ», 79% — нет
         when(repo.findByTeacherVerdictIsNotNull()).thenReturn(List.of(
-                labeled(50, TeacherVerdict.AI),     // TP (50 >= 50)
-                labeled(49, TeacherVerdict.HUMAN)   // TN (49 < 50)
+                labeled(80, TeacherVerdict.AI),     // TP (80 >= 80)
+                labeled(79, TeacherVerdict.HUMAN)   // TN (79 < 80)
         ));
 
         ModelQuality mq = service.compute();
