@@ -33,6 +33,9 @@ public class EssayDetectorService {
     private static final double TRIM_FRAC = 0.1;
     private static final double W_MEAN = 0.6;
     private static final double W_MAX = 0.4;
+    // Предохранитель: контент ограничен 50k символов (~8k токенов ≈ 25 окон),
+    // но кап на число окон гарантирует ограниченное время инференса.
+    private static final int MAX_CHUNKS = 64;
 
     private final ModelResourceLoader loader;
     private final String modelPath;
@@ -72,9 +75,14 @@ public class EssayDetectorService {
             this.env = OrtEnvironment.getEnvironment();
             this.session = env.createSession(modelBytes, new OrtSession.SessionOptions());
             this.tokenizer = HuggingFaceTokenizer.newInstance(tokenizerDir);
+            // КРИТИЧНО для правильности: tokenizer.json несёт встроенный truncation
+            // (max_length=384). Без отключения encode() обрезает текст до ~280 слов
+            // ДО чанкинга, и длинные эссе оцениваются лишь по началу. Отключаем
+            // truncation, чтобы chunk-and-aggregate видел весь документ.
             this.tokenizerNoSpecials = HuggingFaceTokenizer.builder()
                     .optTokenizerPath(tokenizerDir)
                     .optAddSpecialTokens(false)
+                    .optTruncation(false)
                     .build();
 
             long[] specials = tokenizer.encode("").getIds();
@@ -112,7 +120,7 @@ public class EssayDetectorService {
             List<ChunkResult> chunks = new ArrayList<>();
 
             int i = 0;
-            while (i < allIds.length) {
+            while (i < allIds.length && chunks.size() < MAX_CHUNKS) {
                 int end = Math.min(i + WINDOW - 2, allIds.length);
                 int innerLen = end - i;
                 long[] ids = new long[innerLen + 2];
@@ -174,7 +182,19 @@ public class EssayDetectorService {
 
     private static double aggregate(List<ChunkResult> chunks) {
         if (chunks.isEmpty()) return 0.0;
-        double[] scores = chunks.stream().mapToDouble(c -> c.pAi).sorted().toArray();
+        return aggregateScores(chunks.stream().mapToDouble(ChunkResult::pAi).toArray());
+    }
+
+    /**
+     * Документный скор из per-chunk вероятностей ИИ:
+     * {@code 0.6·усечённое_среднее(10%) + 0.4·макс}. Усечение гасит шум,
+     * слагаемое max ловит частично-ИИ работы (один сильно-ИИ абзац виден).
+     * Package-private — покрыто юнит-тестами.
+     */
+    static double aggregateScores(double[] pAiScores) {
+        if (pAiScores == null || pAiScores.length == 0) return 0.0;
+        double[] scores = pAiScores.clone();
+        Arrays.sort(scores);
         int trim = (int) Math.floor(scores.length * TRIM_FRAC);
         double sum = 0;
         int cnt = 0;

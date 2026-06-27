@@ -95,10 +95,15 @@ The detector becomes **one signal** in a provenance-first system:
 - Model versioning: stamp each `.onnx` with a version + metrics manifest so
   predictions are traceable to the model that made them.
 
-**4. Fix the tokenizer truncation.**
-- `tokenizer.json` truncates input to 384 tokens *before* chunking, so long
-  essays are only partially seen. Disable built-in truncation and let the
-  chunk-and-aggregate loop handle the full document.
+**4. Fix the tokenizer truncation.** ✅ shipped
+- `tokenizer.json` truncated input to 384 tokens *before* chunking, so long
+  essays were only partially seen → wrong verdicts on long work. Disabled
+  built-in truncation (`optTruncation(false)`) so chunk-and-aggregate sees the
+  whole document; capped chunks for bounded latency; aggregation extracted and
+  unit-tested (`EssayDetectorAggregationTest`).
+- ⚠ Needs runtime re-check on the real model (not present in CI): confirm long
+  human essays don't gain false positives via the 0.4·max term now that more
+  chunks are analyzed — this is exactly what the eval harness below must measure.
 
 ## Next (after the loop closes)
 
