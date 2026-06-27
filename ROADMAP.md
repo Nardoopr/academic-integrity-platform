@@ -82,10 +82,13 @@ The detector becomes **one signal** in a provenance-first system:
 - Nothing leaves the JVM — labels live in PostgreSQL.
 
 **2. Calibrate thresholds on real data, not vibes.**
-- Replace hardcoded 20/40/60/80 % in `FeedbackMessages` with thresholds derived
-  from an ROC/precision-recall sweep against a chosen false-positive budget
-  (a wrongful AI accusation is far costlier than a miss).
-- Make the operating threshold a config value, not a magic number.
+- ✅ Harness shipped: `ml/eval/correctness_eval.py` consumes the exported
+  `labeled-data.csv`, re-scores with the production inference, sweeps thresholds,
+  and recommends the operating point that maximizes recall while keeping the
+  false-positive rate (wrongful accusations) within a budget. Decision logic
+  unit-checked.
+- Next: feed the recommended threshold back into the app (config value) and
+  replace the hardcoded 20/40/60/80 % tiers in `FeedbackMessages`.
 
 **3. Honesty & maturity pass.**
 - README now matches reality (done: removed phantom plagiarism, fixed Java
