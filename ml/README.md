@@ -99,6 +99,27 @@ python eval/benchmark.py --task essay --synthetic --n-ai 2000 --n-human 3000
 
 Отчёты сохраняются в `eval/results/benchmark_<task>.{md,json}`.
 
+## Дообучение champion/challenger (`train/retrain.py`)
+
+Один виток петли: выгруженные метки учителей → дообучение → проверка на холдауте →
+**замена модели только если не вырос FPR (ложные обвинения) и не упал recall**.
+Переиспользует существующие train/export-скрипты и scorer из `benchmark.py`.
+
+```bash
+# сухой прогон: улучшат ли новые метки код-детектор?
+python train/retrain.py --task code --labeled labeled-data.csv
+
+# реально заменить модель, если гейт пройден (иначе откат к старой)
+python train/retrain.py --task code --labeled labeled-data.csv --promote
+
+# эссе (тяжело: запускает fine-tune DistilBERT на GPU)
+python train/retrain.py --task essay --labeled labeled-data.csv --promote
+```
+
+Гейт промоушена приоритезирует «не обвинять человека»: челленджер не публикуется,
+если его FPR выше бюджета или хуже чемпиона, либо если упал recall. По умолчанию —
+сухой прогон (старая модель восстанавливается); замена только с `--promote`.
+
 ## Структура
 
 ```

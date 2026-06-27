@@ -122,12 +122,14 @@ The detector becomes **one signal** in a provenance-first system:
   unit tests (`ModelQualityServiceTest`). Next: wire the CSV into a retrain job (#5).
 
 **5. Retraining pipeline.**
-- Scheduled job that folds accumulated teacher-labeled data into the training
-  set, retrains, and evaluates on a frozen holdout.
-- Champion/challenger: a new model ships only if it doesn't regress on the
-  holdout *and* on per-source slices.
-- Drift monitoring: track prediction distribution and teacher-override rate over
-  time; alert when they move (new LLMs degrade detectors).
+- ✅ Champion/challenger shipped: `ml/train/retrain.py` folds the exported
+  teacher labels into the training set, retrains via the existing pipeline,
+  evaluates champion vs challenger on the frozen holdout, and **promotes only if
+  the new model doesn't raise false accusations (FPR) or regress recall** — else
+  it restores the champion. Gate logic unit-checked; dry-run by default,
+  `--promote` to swap. `ml/eval/benchmark.py` gives the large-scale view.
+- Next: schedule it; add per-source-slice gating and drift monitoring (track the
+  teacher-override rate over time; alert when new LLMs degrade the detector).
 
 **6. Active learning.**
 - Surface low-confidence submissions (p ≈ 0.4–0.6) to teachers first — these are
