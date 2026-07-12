@@ -11,14 +11,16 @@
 <div th:fragment="card(submission)" class="ai-analysis">
     <div th:if="${submission.aiWrittenPercent == null}" class="alert alert-info mb-0">
         <i class="bi bi-hourglass-split me-2"></i>
-        Работа ещё анализируется ML-моделью или анализ недоступен.
+        <span th:text="${submission.aiFeedback ?: 'Работа ещё анализируется ML-моделью или анализ недоступен.'}">
+            Работа ещё анализируется ML-моделью или анализ недоступен.
+        </span>
     </div>
 
     <div th:if="${submission.aiWrittenPercent != null}"
          th:with="pct=${submission.aiWrittenPercent},
-                  zone=${pct >= 70 ? 'danger' : (pct >= 40 ? 'warning' : 'success')},
-                  zoneLabel=${pct >= 70 ? 'Высокий риск AI' : (pct >= 40 ? 'Требует проверки' : 'Вероятно человек')},
-                  zoneIcon=${pct >= 70 ? 'bi-exclamation-octagon-fill' : (pct >= 40 ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill')}">
+                  zone=${pct >= 85 ? 'danger' : (pct >= 40 ? 'warning' : 'success')},
+                  zoneLabel=${pct >= 85 ? 'Высокая уверенность: AI' : (pct >= 40 ? 'Требует проверки' : 'Вероятно человек')},
+                  zoneIcon=${pct >= 85 ? 'bi-exclamation-octagon-fill' : (pct >= 40 ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill')}">
 
         <div class="d-flex align-items-center mb-3">
             <span class="badge me-2" th:classappend="'bg-' + ${zone}">
@@ -27,8 +29,8 @@
             </span>
             <span class="text-muted small">
                 Пороги: <span class="text-success fw-semibold">&lt;40%</span> человек ·
-                <span class="text-warning fw-semibold">40–70%</span> смешанный ·
-                <span class="text-danger fw-semibold">≥70%</span> AI
+                <span class="text-warning fw-semibold">40–85%</span> требует проверки ·
+                <span class="text-danger fw-semibold">≥85%</span> AI (~1% ложных срабатываний)
             </span>
         </div>
 

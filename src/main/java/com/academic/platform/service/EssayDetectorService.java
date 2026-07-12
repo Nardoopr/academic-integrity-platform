@@ -2,6 +2,7 @@ package com.academic.platform.service;
 
 import ai.djl.huggingface.tokenizers.Encoding;
 import ai.djl.huggingface.tokenizers.HuggingFaceTokenizer;
+import ai.djl.huggingface.tokenizers.jni.CharSpan;
 import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
@@ -71,10 +72,17 @@ public class EssayDetectorService {
 
             this.env = OrtEnvironment.getEnvironment();
             this.session = env.createSession(modelBytes, new OrtSession.SessionOptions());
-            this.tokenizer = HuggingFaceTokenizer.newInstance(tokenizerDir);
+            // tokenizer.json экспортируется со встроенным truncation max_length=384;
+            // без явного отключения DJL обрезает текст ДО чанкинга и длинные эссе
+            // анализируются только по первым ~384 токенам.
+            this.tokenizer = HuggingFaceTokenizer.builder()
+                    .optTokenizerPath(tokenizerDir)
+                    .optTruncation(false)
+                    .build();
             this.tokenizerNoSpecials = HuggingFaceTokenizer.builder()
                     .optTokenizerPath(tokenizerDir)
                     .optAddSpecialTokens(false)
+                    .optTruncation(false)
                     .build();
 
             long[] specials = tokenizer.encode("").getIds();
@@ -101,6 +109,9 @@ public class EssayDetectorService {
         if (!available || text == null || text.isBlank()) {
             return null;
         }
+        if (!isMostlyEnglish(text)) {
+            return FeedbackMessages.unsupportedLanguage();
+        }
         try {
             Encoding full = tokenizerNoSpecials.encode(text);
             long[] allIds = full.getIds();
@@ -108,7 +119,7 @@ public class EssayDetectorService {
                 return null;
             }
 
-            double charsPerToken = Math.max(1.0, (double) text.length() / allIds.length);
+            int[] tokenEndChars = tokenEndChars(full, text, allIds.length);
             List<ChunkResult> chunks = new ArrayList<>();
 
             int i = 0;
@@ -123,13 +134,7 @@ public class EssayDetectorService {
                 Arrays.fill(attn, 1L);
 
                 double pAi = runOnce(ids, attn);
-
-                int charStart = (int) Math.min(text.length(), Math.round(i * charsPerToken));
-                int charEnd = (int) Math.min(text.length(), Math.round(end * charsPerToken));
-                if (charEnd <= charStart) {
-                    charEnd = Math.min(text.length(), charStart + 1);
-                }
-                chunks.add(new ChunkResult(charStart, charEnd, pAi));
+                chunks.add(new ChunkResult(i, end, pAi));
 
                 if (end >= allIds.length) break;
                 i += STRIDE;
@@ -139,16 +144,24 @@ public class EssayDetectorService {
             DetectionResult base = FeedbackMessages.build(docScore, "essay");
             if (base == null) return null;
 
+            // Окна перекрываются (stride < window), поэтому для подсветки строим
+            // непрерывные неперекрывающиеся сегменты: скор чанка относим к его
+            // «новой» части — от конца предыдущего сегмента до конца чанка.
             List<DetectionSpan> spans = new ArrayList<>(chunks.size());
-            for (ChunkResult c : chunks) {
-                int s = Math.max(0, Math.min(c.start, text.length()));
-                int e = Math.max(s, Math.min(c.end, text.length()));
+            int prevEnd = 0;
+            for (int k = 0; k < chunks.size(); k++) {
+                ChunkResult c = chunks.get(k);
+                int e = (k == chunks.size() - 1)
+                        ? text.length()
+                        : Math.min(text.length(), tokenEndChars[c.end - 1]);
+                if (e <= prevEnd) continue;
                 spans.add(DetectionSpan.builder()
-                        .startChar(s)
+                        .startChar(prevEnd)
                         .endChar(e)
                         .pAi(c.pAi)
-                        .text(text.substring(s, e))
+                        .text(text.substring(prevEnd, e))
                         .build());
+                prevEnd = e;
             }
             base.setSpans(spans);
             return base;
@@ -156,6 +169,47 @@ public class EssayDetectorService {
             log.error("Essay inference error: {}", t.getMessage(), t);
             return null;
         }
+    }
+
+    /**
+     * Char-offset конца каждого токена. Основной путь — реальные offsets из
+     * токенизатора; fallback — линейная аппроксимация по средней длине токена.
+     */
+    private static int[] tokenEndChars(Encoding full, String text, int n) {
+        int[] ends = new int[n];
+        CharSpan[] charSpans = full.getCharTokenSpans();
+        double charsPerToken = Math.max(1.0, (double) text.length() / n);
+        int last = 0;
+        for (int t = 0; t < n; t++) {
+            int e;
+            if (charSpans != null && t < charSpans.length && charSpans[t] != null) {
+                e = charSpans[t].getEnd();
+            } else {
+                e = (int) Math.round((t + 1) * charsPerToken);
+            }
+            e = Math.max(last, Math.min(e, text.length()));
+            ends[t] = e;
+            last = e;
+        }
+        return ends;
+    }
+
+    /**
+     * Модель обучена только на английском. Не-латинский текст (рус/каз и т.д.)
+     * дал бы бессмысленный скор — честно сообщаем, что язык не поддерживается.
+     */
+    static boolean isMostlyEnglish(String text) {
+        int letters = 0;
+        int latin = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (Character.isLetter(ch)) {
+                letters++;
+                if (ch <= 0x024F) latin++; // Basic Latin + Latin-1 + Extended
+            }
+        }
+        if (letters < 40) return true; // слишком мало букв, чтобы судить
+        return (double) latin / letters >= 0.7;
     }
 
     private double runOnce(long[] ids, long[] attn) throws OrtException {

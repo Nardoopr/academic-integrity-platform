@@ -51,5 +51,20 @@ for name in ("tokenizer.json", "vocab.txt", "special_tokens_map.json", "tokenize
     if src.exists():
         shutil.copy2(src, TARGET_TOKENIZER / name)
 
+# КРИТИЧНО: убираем встроенный truncation (max_length=384) из tokenizer.json.
+# Иначе DJL в Java обрезает текст до 384 токенов ДО chunk-and-aggregate и
+# длинные эссе анализируются только по началу. Java дополнительно защищён
+# optTruncation(false), но экспортируем сразу чистый артефакт.
+import json
+
+tok_json = TARGET_TOKENIZER / "tokenizer.json"
+if tok_json.exists():
+    data = json.loads(tok_json.read_text(encoding="utf-8"))
+    if data.get("truncation") is not None or data.get("padding") is not None:
+        data["truncation"] = None
+        data["padding"] = None
+        tok_json.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        print("  [OK] truncation/padding убраны из tokenizer.json")
+
 print(f"  [OK] {TARGET_TOKENIZER}")
 print("\nГотово. Spring Boot теперь может загрузить модель из classpath:models/")

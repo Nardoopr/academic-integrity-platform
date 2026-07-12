@@ -29,7 +29,8 @@ public class SpansHelper {
     }
 
     public String zone(double pAi) {
-        if (pAi >= 0.70) return "danger";
+        // Синхронизировано с FeedbackMessages: danger только с калиброванного порога 0.85
+        if (pAi >= 0.85) return "danger";
         if (pAi >= 0.40) return "warning";
         return "success";
     }
