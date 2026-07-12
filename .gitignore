@@ -46,6 +46,7 @@ ml/eval/results/
 # ONNX артефакты (могут быть большие) — не версионируем
 src/main/resources/models/*.onnx
 src/main/resources/models/essay_tokenizer/
+src/main/resources/models/gpt2_tokenizer/
 
 .env
 

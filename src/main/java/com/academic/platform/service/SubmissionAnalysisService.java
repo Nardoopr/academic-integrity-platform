@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 /**
  * Фасад для ML-анализа студенческих работ.
  * Делегирует:
- *  - DistilBERT (ONNX) для английских эссе
+ *  - ансамбль DistilBERT + GPT-2 perplexity (ONNX) для английских эссе
  *  - TF-IDF + LogisticRegression (ONNX) для Python-кода
  *
  * Если модель недоступна (файл .onnx ещё не обучен) — сабмишн сохраняется
@@ -23,14 +23,14 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class SubmissionAnalysisService {
 
-    private final EssayDetectorService essayDetector;
+    private final EssayEnsembleService essayEnsemble;
     private final CodeDetectorService codeDetector;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public void analyze(Submission submission) {
         try {
             DetectionResult result = submission.getAssignment().getType() == AssignmentType.ESSAY
-                    ? essayDetector.analyze(submission.getContent())
+                    ? essayEnsemble.analyze(submission.getContent())
                     : codeDetector.analyze(submission.getContent());
 
             if (result == null) {

@@ -73,6 +73,7 @@ public final class FeedbackMessages {
         return DetectionResult.builder()
                 .qualityScore(qualityScore)
                 .aiWrittenPercent(aiPercent)
+                .rawAiProbability(aiProbability)
                 .feedback(feedback)
                 .aiIndicators(aiIndicators)
                 .humanIndicators(humanIndicators)

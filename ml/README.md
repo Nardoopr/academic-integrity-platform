@@ -34,6 +34,30 @@ python export/export_essay_to_onnx.py
 # → src/main/resources/models/essay_model.onnx + essay_tokenizer/
 ```
 
+## Perplexity-канал (второй канал детекции эссе)
+
+BERT-классификатор детектирует **стиль** — и поэтому ошибается на формально
+пишущих людях (false positive) и «хуманизированном» ИИ (false negative).
+Второй канал смотрит на **статистику токенов**: GPT-2 124M считает
+Fast-DetectGPT discrepancy (Bao et al., 2024) и перплексию — насколько
+выбор токенов «слишком предсказуем» для языковой модели. Канал zero-shot,
+на датасете не обучается. Итоговый скор — калиброванная логистическая
+комбинация двух каналов.
+
+```bash
+# 1. Экспортировать GPT-2 в ONNX int8 (~125MB)
+python export/export_gpt2_lm_to_onnx.py
+# → src/main/resources/models/gpt2_lm.onnx + gpt2_tokenizer/
+
+# 2. Откалибровать ансамбль (нужны данные essay_v3)
+python train/calibrate_essay_ensemble.py
+# → src/main/resources/models/essay_ensemble.json (коэффициенты + метрики)
+```
+
+Java-инференс канала — `PerplexityDetectorService`; математика 1:1 с
+`calibrate_essay_ensemble.py` (паритет закреплён тестом
+`PerplexityDetectorServiceTest#matchesPythonReferencePipeline`).
+
 ## Пайплайн кода
 
 ```bash

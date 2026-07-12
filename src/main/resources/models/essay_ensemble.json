@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "lm": "gpt2-124M-int8",
+  "method": "fast-detectgpt analytic discrepancy + logistic calibration",
+  "calibrated_on": "essay_v3 val subsample (600 rows, seed 42)",
+  "ppl_channel": {
+    "w0": 12.842511551212267,
+    "w_dnorm": 2.0443087321873064,
+    "w_logppl": -4.356947542582823
+  },
+  "ensemble": {
+    "w0": 3.118217231280578,
+    "w_bert_logit": 0.5980257545336922,
+    "w_dnorm": 0.2812043551679839,
+    "w_logppl": -2.1300356746211504
+  },
+  "metrics": {
+    "val": {
+      "bert_only": {
+        "auc": 0.9993,
+        "f1_at_0.5": 0.9631,
+        "precision": 0.9288,
+        "recall": 1.0
+      },
+      "ppl_only": {
+        "auc": 0.9587,
+        "f1_at_0.5": 0.8896,
+        "precision": 0.8926,
+        "recall": 0.8867
+      },
+      "ensemble": {
+        "auc": 0.9993,
+        "f1_at_0.5": 0.9851,
+        "precision": 0.9802,
+        "recall": 0.99
+      }
+    },
+    "test": {
+      "bert_only": {
+        "auc": 0.9987,
+        "f1_at_0.5": 0.9671,
+        "precision": 0.9363,
+        "recall": 1.0
+      },
+      "ppl_only": {
+        "auc": 0.9483,
+        "f1_at_0.5": 0.875,
+        "precision": 0.8821,
+        "recall": 0.868
+      },
+      "ensemble": {
+        "auc": 0.9984,
+        "f1_at_0.5": 0.9761,
+        "precision": 0.9722,
+        "recall": 0.98
+      }
+    },
+    "adversarial": {
+      "bert_only": {
+        "auc": 0.9846,
+        "f1_at_0.5": 0.9296,
+        "precision": 0.8761,
+        "recall": 0.99
+      },
+      "ppl_only": {
+        "auc": 0.9338,
+        "f1_at_0.5": 0.8769,
+        "precision": 0.9,
+        "recall": 0.855
+      },
+      "ensemble": {
+        "auc": 0.9868,
+        "f1_at_0.5": 0.9347,
+        "precision": 0.9394,
+        "recall": 0.93
+      }
+    }
+  },
+  "acceptance_samples": {
+    "GPT_STUDENT": {
+      "bert": 1.0,
+      "d_norm": 0.246,
+      "log_ppl": 3.029,
+      "p_ppl": 0.538,
+      "p_ens": 0.974
+    },
+    "GPT_HUMANIZED": {
+      "bert": 0.046,
+      "d_norm": 0.198,
+      "log_ppl": 3.177,
+      "p_ppl": 0.355,
+      "p_ens": 0.004
+    },
+    "HUMAN_STUDENT": {
+      "bert": 1.0,
+      "d_norm": 0.395,
+      "log_ppl": 3.01,
+      "p_ppl": 0.631,
+      "p_ens": 0.954
+    },
+    "GPT_PARAPHRASED": {
+      "bert": 1.0,
+      "d_norm": 0.051,
+      "log_ppl": 4.132,
+      "p_ppl": 0.006,
+      "p_ens": 0.65
+    },
+    "GPT_LONG": {
+      "bert": 1.0,
+      "d_norm": 0.152,
+      "log_ppl": 1.708,
+      "p_ppl": 0.997,
+      "p_ens": 0.998
+    }
+  }
+}

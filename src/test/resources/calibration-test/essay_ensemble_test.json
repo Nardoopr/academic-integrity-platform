@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "lm": "test-fixture",
+  "ppl_channel": {
+    "w0": 0.0,
+    "w_dnorm": 2.0,
+    "w_logppl": -1.0
+  },
+  "ensemble": {
+    "w0": 0.5,
+    "w_bert_logit": 1.0,
+    "w_dnorm": 2.0,
+    "w_logppl": -1.0
+  }
+}

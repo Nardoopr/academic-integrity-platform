@@ -103,10 +103,9 @@
             </a>
             <div class="collapse mt-2" th:id="'methodology-' + ${submission.id}">
                 <div class="card card-body small text-muted">
-                    <p class="mb-1"><strong>Модель:</strong> DistilBERT (англ. эссе) / TF-IDF + LogReg (Python-код), ONNX-инференс в JVM.</p>
-                    <p class="mb-1"><strong>Данные обучения:</strong> HC3, GPT-wiki-intro, DAIGT v2, RAID — ~62k балансированных текстов, ~13% адверсариальных (перефраз/гуманизация).</p>
-                    <p class="mb-1"><strong>Метрики v3:</strong> F1 = 0.973 (overall), F1 = 0.932 (adversarial), ROC-AUC = 0.999.</p>
-                    <p class="mb-1"><strong>Длинные тексты:</strong> chunk-and-aggregate (окно 384 токена, шаг 320, итог = 0.6·trimmed_mean + 0.4·max).</p>
+                    <p class="mb-1"><strong>Эссе — два независимых канала:</strong> стиль (fine-tuned DistilBERT, chunk-and-aggregate: окно 384, шаг 320) + статистика токенов (GPT-2, Fast-DetectGPT discrepancy и перплексия). Итог — калиброванная логистическая комбинация. Код: TF-IDF + LogReg. Всё — ONNX-инференс в JVM.</p>
+                    <p class="mb-1"><strong>Данные обучения BERT:</strong> HC3, GPT-wiki-intro, DAIGT v2, RAID — ~62k балансированных текстов; perplexity-канал zero-shot (не обучается на датасете).</p>
+                    <p class="mb-1"><strong>Пороги:</strong> обвинительный вердикт только с 85% (Precision ≈ 0.99 на тесте); 40–60% — зона неопределённости.</p>
                     <p class="mb-0"><em>Детекция — вспомогательный сигнал; окончательное решение принимает преподаватель.</em></p>
                 </div>
             </div>
