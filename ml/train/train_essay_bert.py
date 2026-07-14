@@ -1,7 +1,12 @@
 """
 Fine-tune DistilBERT для бинарной классификации human (0) vs AI (1) на англ. эссе.
 Сохраняет модель в ml/runs/essay_bert/ и метрики в ml/eval/results/essay/.
+
+Пути параметризованы для версий датасета:
+  python train_essay_bert.py --data .../essay_v4 --run-dir .../essay_bert_v4 \
+      --results .../essay_v4 --extra-eval v3_test=.../essay_v3/test.csv
 """
+import argparse
 import os
 import random
 import sys
@@ -29,9 +34,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from eval.metrics import compute_binary_metrics, save_classification_report
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "processed" / "essay_v3"
-RUN_DIR = ROOT / "runs" / "essay_bert"
-RESULTS = ROOT / "eval" / "results" / "essay"
+
+_ap = argparse.ArgumentParser()
+_ap.add_argument("--data", default=str(ROOT / "data" / "processed" / "essay_v3"))
+_ap.add_argument("--run-dir", default=str(ROOT / "runs" / "essay_bert"))
+_ap.add_argument("--results", default=str(ROOT / "eval" / "results" / "essay"))
+_ap.add_argument("--extra-eval", action="append", default=[],
+                 help="дополнительные eval-наборы: name=path/to.csv (повторяемый)")
+_args = _ap.parse_args()
+
+DATA = Path(_args.data)
+RUN_DIR = Path(_args.run_dir)
+RESULTS = Path(_args.results)
 RESULTS.mkdir(parents=True, exist_ok=True)
 
 MODEL_NAME = "distilbert-base-uncased"
@@ -165,6 +179,14 @@ def main():
     all_metrics = {}
     all_metrics["test_overall"] = eval_split(DATA / "test.csv", "test_overall")
     all_metrics["test_adversarial"] = eval_split(DATA / "test_adversarial.csv", "test_adversarial")
+
+    # Дополнительные eval-наборы (например, v3-тест для сравнения с прошлой моделью)
+    for spec in _args.extra_eval:
+        name, _, path = spec.partition("=")
+        if not path:
+            print(f"  [skip] bad --extra-eval spec: {spec}")
+            continue
+        all_metrics[name] = eval_split(Path(path), name)
 
     test_df = pd.read_csv(DATA / "test.csv")
     for src in test_df["source"].unique():
