@@ -41,6 +41,8 @@ _ap.add_argument("--run-dir", default=str(ROOT / "runs" / "essay_bert"))
 _ap.add_argument("--results", default=str(ROOT / "eval" / "results" / "essay"))
 _ap.add_argument("--extra-eval", action="append", default=[],
                  help="дополнительные eval-наборы: name=path/to.csv (повторяемый)")
+_ap.add_argument("--resume", action="store_true",
+                 help="продолжить с последнего чекпойнта в --run-dir")
 _args = _ap.parse_args()
 
 DATA = Path(_args.data)
@@ -112,8 +114,12 @@ def main():
         gradient_accumulation_steps=GRAD_ACCUM,
         learning_rate=LR,
         weight_decay=0.01,
-        eval_strategy="epoch",
-        save_strategy="epoch",
+        # steps вместо epoch: без промежуточных чекпойнтов сбой питания/сна
+        # на ~5-часовой эпохе теряет всё (случилось на первом запуске v4)
+        eval_strategy="steps",
+        eval_steps=1600,
+        save_strategy="steps",
+        save_steps=1600,
         load_best_model_at_end=True,
         metric_for_best_model="f1",
         greater_is_better=True,
@@ -134,7 +140,10 @@ def main():
     )
 
     print("Начинаю обучение...")
-    trainer.train()
+    has_checkpoint = _args.resume and any(RUN_DIR.glob("checkpoint-*"))
+    if _args.resume and not has_checkpoint:
+        print("  [resume] чекпойнтов нет — старт с нуля")
+    trainer.train(resume_from_checkpoint=has_checkpoint)
 
     print("\nОценка на test:")
     test_metrics = trainer.evaluate(test_ds)
