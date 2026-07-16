@@ -1,14 +1,21 @@
 """
 Экспорт обученного DistilBERT в ONNX через Optimum + копирование токенизатора
 в src/main/resources/models/ для Spring Boot приложения.
+
+  python export_essay_to_onnx.py [--model-dir path/to/runs/essay_bert_v4/final]
 """
+import argparse
 import shutil
 from pathlib import Path
 from optimum.onnxruntime import ORTModelForSequenceClassification
 from transformers import AutoTokenizer
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL_DIR = ROOT / "runs" / "essay_bert" / "final"
+
+_ap = argparse.ArgumentParser()
+_ap.add_argument("--model-dir", default=str(ROOT / "runs" / "essay_bert" / "final"))
+_args = _ap.parse_args()
+MODEL_DIR = Path(_args.model_dir)
 PROJECT_ROOT = ROOT.parent
 TARGET_MODELS = PROJECT_ROOT / "src" / "main" / "resources" / "models"
 TARGET_MODEL_FILE = TARGET_MODELS / "essay_model.onnx"
