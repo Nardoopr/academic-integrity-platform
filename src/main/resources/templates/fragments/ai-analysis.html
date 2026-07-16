@@ -76,6 +76,14 @@
 
             <dt class="col-sm-3 text-muted">Рекомендация</dt>
             <dd class="col-sm-9" th:text="${submission.aiRecommendation ?: '—'}">—</dd>
+
+            <th:block th:if="${submission.styleConsistencyPercent != null}">
+                <dt class="col-sm-3 text-muted">Стиль vs прошлые работы</dt>
+                <dd class="col-sm-9">
+                    <span th:text="${submission.styleConsistencyPercent} + '% сходства с прошлыми работами студента'">—</span>
+                    <span class="text-muted">(стилометрия, вспомогательный сигнал — стиль может меняться со временем)</span>
+                </dd>
+            </th:block>
         </dl>
 
         <div th:if="${submission.aiSpansJson != null and !#strings.isEmpty(submission.aiSpansJson)}"

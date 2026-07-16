@@ -55,4 +55,8 @@ public class Submission {
 
     @Column(columnDefinition = "TEXT")
     private String aiSpansJson;       // JSON-массив DetectionSpan для подсветки
+
+    // Канал авторства: стилистическая согласованность с прошлыми работами
+    // студента (Burrows' Delta), 0-100. null = недостаточно истории.
+    private Integer styleConsistencyPercent;
 }
