@@ -1,0 +1,14 @@
+target/
+ml/
+docs/
+obsidian/
+.git/
+.gitignore
+.claude/
+.work/
+.work_extract/
+*.log
+*.md
+!README.md
+node_modules/
+.venv/
