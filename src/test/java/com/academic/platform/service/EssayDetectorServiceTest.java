@@ -42,6 +42,7 @@ class EssayDetectorServiceTest {
     static void setUp() {
         service = new EssayDetectorService(
                 new ModelResourceLoader(new DefaultResourceLoader()),
+                new com.academic.platform.config.DetectionPolicy(0.85, 0.75),
                 "classpath:models/essay_model.onnx",
                 "classpath:models/essay_tokenizer");
         service.init();

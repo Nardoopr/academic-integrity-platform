@@ -33,6 +33,11 @@ public class SubmissionAnalysisService {
     private static final int PRIOR_LIMIT = 5;
     private static final int LOW_CONSISTENCY = 30;
 
+    // Версии моделей — стампятся в сабмишн для трассируемости предсказаний
+    // (нужно для data flywheel: champion/challenger, отслеживание дрейфа).
+    static final String ESSAY_MODEL_VERSION = "essay_v4_ens";
+    static final String CODE_MODEL_VERSION = "code_v1";
+
     private final EssayEnsembleService essayEnsemble;
     private final CodeDetectorService codeDetector;
     private final AuthorshipService authorshipService;
@@ -50,6 +55,7 @@ public class SubmissionAnalysisService {
                 return;
             }
 
+            submission.setModelVersion(essay ? ESSAY_MODEL_VERSION : CODE_MODEL_VERSION);
             submission.setAiScore(result.getQualityScore());
             submission.setAiWrittenPercent(result.getAiWrittenPercent());
             submission.setAiFeedback(result.getFeedback());

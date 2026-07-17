@@ -1,5 +1,7 @@
 package com.academic.platform.service;
 
+import com.academic.platform.dto.DocumentExtraction;
+import com.academic.platform.dto.SubmissionProvenance;
 import com.academic.platform.model.*;
 import com.academic.platform.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +20,18 @@ public class SubmissionService {
 
     @Transactional
     public Submission submitWork(Long studentId, Long assignmentId, String content) {
+        return submitWork(studentId, assignmentId, content, null);
+    }
+
+    @Transactional
+    public Submission submitWork(Long studentId, Long assignmentId, String content,
+                                 SubmissionProvenance provenance) {
+        return submitWork(studentId, assignmentId, content, provenance, null);
+    }
+
+    @Transactional
+    public Submission submitWork(Long studentId, Long assignmentId, String content,
+                                 SubmissionProvenance provenance, DocumentExtraction document) {
         User student = userRepository.findById(studentId)
                 .orElseThrow(() -> new RuntimeException("Студент не найден"));
 
@@ -28,12 +42,31 @@ public class SubmissionService {
         submissionRepository.findByStudentIdAndAssignmentId(studentId, assignmentId)
                 .ifPresent(s -> { throw new RuntimeException("Работа уже сдана"); });
 
-        Submission submission = Submission.builder()
+        Submission.SubmissionBuilder builder = Submission.builder()
                 .student(student)
                 .assignment(assignment)
                 .content(content)
-                .submittedAt(LocalDateTime.now())
-                .build();
+                .submittedAt(LocalDateTime.now());
+
+        if (provenance != null) {
+            builder.pasteEventCount(provenance.pasteEventCount())
+                    .pastedChars(provenance.pastedChars())
+                    .largestPasteChars(provenance.largestPasteChars())
+                    .typedChars(provenance.typedChars())
+                    .correctionCount(provenance.correctionCount())
+                    .activeMs(provenance.activeMs());
+        }
+
+        if (document != null) {
+            builder.sourceFileName(document.fileName())
+                    .sourceFormat(document.format())
+                    .docAuthor(document.author())
+                    .docApplication(document.application())
+                    .docEditMinutes(document.editMinutes())
+                    .docRevisions(document.revisions());
+        }
+
+        Submission submission = builder.build();
 
         // Сохраняем сначала — получаем id, attach к persistence context
         submission = submissionRepository.save(submission);

@@ -1,10 +1,16 @@
 package com.academic.platform.controller;
 
+import com.academic.platform.dto.DocumentExtraction;
+import com.academic.platform.dto.SubmissionProvenance;
 import com.academic.platform.model.Assignment;
 import com.academic.platform.model.Submission;
 import com.academic.platform.model.User;
 import com.academic.platform.repository.*;
+import com.academic.platform.service.DocumentTextExtractor;
 import com.academic.platform.service.SubmissionService;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -33,6 +39,7 @@ public class StudentController {
     private final UserRepository userRepository;
     private final AssignmentRepository assignmentRepository;
     private final SubmissionRepository submissionRepository;
+    private final DocumentTextExtractor documentTextExtractor;
 
     private User getCurrentUser(UserDetails userDetails) {
         return userRepository.findByEmail(userDetails.getUsername())
@@ -201,9 +208,27 @@ public class StudentController {
         return "student/submit";
     }
 
+    // Защита от мусорных/враждебных значений телеметрии (приходит с клиента).
+    private static Integer clampInt(Integer v) {
+        if (v == null) return null;
+        return Math.max(0, Math.min(v, 10_000_000));
+    }
+
+    private static Long clampLong(Long v) {
+        if (v == null) return null;
+        return Math.max(0L, Math.min(v, 86_400_000L)); // не больше суток
+    }
+
     @PostMapping("/submit/{assignmentId}")
     public String submitWork(@PathVariable Long assignmentId,
-                             @RequestParam String content,
+                             @RequestParam(required = false) String content,
+                             @RequestParam(required = false) MultipartFile file,
+                             @RequestParam(required = false) Integer pasteEventCount,
+                             @RequestParam(required = false) Integer pastedChars,
+                             @RequestParam(required = false) Integer largestPasteChars,
+                             @RequestParam(required = false) Integer typedChars,
+                             @RequestParam(required = false) Integer correctionCount,
+                             @RequestParam(required = false) Long activeMs,
                              @AuthenticationPrincipal UserDetails userDetails,
                              RedirectAttributes redirectAttributes) {
         try {
@@ -224,17 +249,35 @@ public class StudentController {
                 return "redirect:/student/dashboard";
             }
 
+            // Источник контента: загруженный файл имеет приоритет над текстом из поля
+            String finalContent = content;
+            DocumentExtraction document = null;
+            if (file != null && !file.isEmpty()) {
+                try {
+                    document = documentTextExtractor.extract(file);
+                    finalContent = document.text();
+                } catch (IOException ex) {
+                    redirectAttributes.addFlashAttribute("error",
+                            "Не удалось прочитать файл. Поддерживаются PDF, DOCX, ODT, TXT, RTF.");
+                    return "redirect:/student/submit/" + assignmentId;
+                }
+            }
+
             // Проверка размера контента
-            if (content.isBlank() || content.length() < 50) {
-                redirectAttributes.addFlashAttribute("error", "Минимальный размер работы — 50 символов");
+            if (finalContent == null || finalContent.isBlank() || finalContent.length() < 50) {
+                redirectAttributes.addFlashAttribute("error",
+                        "Введите текст или загрузите файл — минимум 50 символов содержимого");
                 return "redirect:/student/submit/" + assignmentId;
             }
-            if (content.length() > 50000) {
+            if (finalContent.length() > 50000) {
                 redirectAttributes.addFlashAttribute("error", "Максимальный размер работы — 50 000 символов");
                 return "redirect:/student/submit/" + assignmentId;
             }
 
-            submissionService.submitWork(student.getId(), assignmentId, content);
+            SubmissionProvenance provenance = new SubmissionProvenance(
+                    clampInt(pasteEventCount), clampInt(pastedChars), clampInt(largestPasteChars),
+                    clampInt(typedChars), clampInt(correctionCount), clampLong(activeMs));
+            submissionService.submitWork(student.getId(), assignmentId, finalContent, provenance, document);
             redirectAttributes.addFlashAttribute("success", "Работа сдана и проверена AI!");
         } catch (Exception e) {
             log.error("Ошибка при отправке работы: {}", e.getMessage());

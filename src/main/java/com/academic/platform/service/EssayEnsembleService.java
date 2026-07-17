@@ -1,5 +1,6 @@
 package com.academic.platform.service;
 
+import com.academic.platform.config.DetectionPolicy;
 import com.academic.platform.dto.DetectionResult;
 import com.academic.platform.ml.EnsembleCalibration;
 import com.academic.platform.ml.FeedbackMessages;
@@ -31,6 +32,7 @@ public class EssayEnsembleService {
     private final EssayDetectorService essayDetector;
     private final PerplexityDetectorService perplexityDetector;
     private final EnsembleCalibration calibration;
+    private final DetectionPolicy policy;
 
     public boolean isAvailable() {
         return essayDetector.isAvailable();
@@ -55,7 +57,7 @@ public class EssayEnsembleService {
         double pPpl = calibration.pplProbability(stats.dNorm(), stats.logPpl());
         double pFinal = calibration.ensembleProbability(pBert, stats.dNorm(), stats.logPpl());
 
-        DetectionResult combined = FeedbackMessages.build(pFinal, "essay");
+        DetectionResult combined = FeedbackMessages.build(pFinal, "essay", policy.decisionPercent("essay"));
         combined.setSpans(bert.getSpans());
         combined.setAiIndicators(combined.getAiIndicators()
                 + " Каналы: стиль (BERT) " + Math.round(pBert * 100)

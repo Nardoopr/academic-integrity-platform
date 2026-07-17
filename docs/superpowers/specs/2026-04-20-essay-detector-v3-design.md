@@ -41,7 +41,7 @@ The 0.978 F1 is real — for its own test distribution. It has no bearing on pro
 ## Non-goals (explicit)
 
 - Russian / Kazakh support — tokenizer is English-only; separate track.
-- **Perplexity / LM-score ensemble** — deferred to v4. Rationale: doubles model footprint (another ~500 MB ONNX or network call to Ollama), requires calibration of two scores against a labeled validation set we don't yet have, and modern LLMs generate low-perplexity text (so the signal is weaker than it used to be). Defensible sequence for thesis / patent: first prove the single classifier is adversarially robust, then add ensemble only if measured attack success > 30 %.
+- **Perplexity / LM-score ensemble** — deferred to v4. Rationale: doubles model footprint (another ~500 MB ONNX or network call to Ollama), requires calibration of two scores against a labeled validation set we don't yet have, and modern LLMs generate low-perplexity text (so the signal is weaker than it used to be). Defensible sequence: first prove the single classifier is adversarially robust, then add ensemble only if measured attack success > 30 %.
 - **Full attention visualization** — deferred to v4. Chunk/sentence-level P(AI) highlighting (included in v3, see "Long-document inference" below) already gives teachers actionable per-paragraph flags, which is the real UX need. Token-level attention heatmaps are a weak proxy for AI-ness and require changes to the ONNX export and Java inference path.
 - Calibration of feedback thresholds (20/40/60/80 %) against ROC curve — separate follow-up once v3 metrics are final.
 - Retraining the code detector — out of scope.
@@ -51,7 +51,7 @@ The 0.978 F1 is real — for its own test distribution. It has no bearing on pro
 
 Add **DAIGT v2** ("LLM — Detect AI Generated Text", Kaggle competition dataset available on HuggingFace) as the primary source of essay-format samples, then re-fine-tune DistilBERT on a mixed, balanced dataset.
 
-DAIGT v2 is chosen because (a) it targets this exact detection task, (b) its distribution is argumentative student essays (including paraphrased and humanized variants), (c) it's widely used as a benchmark — justifiable for both diploma and patent prior-art discussion.
+DAIGT v2 is chosen because (a) it targets this exact detection task, (b) its distribution is argumentative student essays (including paraphrased and humanized variants), (c) it's widely used as a benchmark — useful for prior-art and baseline comparison.
 
 ### Dataset composition (v3)
 
@@ -148,7 +148,7 @@ Gate: all five must pass. If any fails, iterate on preprocessing / hyperparamete
 
 ## Risks
 
-1. **DAIGT licensing.** Kaggle dataset terms and source licenses vary per sub-corpus. Before patent filing, audit each component's license. Acceptable for research / thesis today; block patent submission until cleared. (Tracked in patent-audit track.)
+1. **DAIGT licensing.** Kaggle dataset terms and source licenses vary per sub-corpus. Before any commercial release, audit each component's license. Acceptable for research and non-commercial use today; block commercial distribution of the trained weights until cleared.
 2. **Distribution over-correction.** Mixing only 20 % HC3 + 20 % GPT-wiki might cause v3 to regress on Q&A-style AI text. The test set includes all three sources — regression will be visible before promoting. Mitigation: if HC3/GPT-wiki per-source F1 drops > 5 pts vs v2, rebalance ratios.
 3. **`max_length = 384` memory.** fp16 + batch 8 + grad-accum 2 is tested-safe on 4 GB GPUs for DistilBERT; fallback is batch 4 + grad-accum 4.
 4. **ONNX size grows with seq length** — no, seq is a runtime input dim, not baked into the graph. Model file stays ~256 MB.

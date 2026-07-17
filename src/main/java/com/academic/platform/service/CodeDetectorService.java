@@ -3,6 +3,7 @@ package com.academic.platform.service;
 import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtSession;
+import com.academic.platform.config.DetectionPolicy;
 import com.academic.platform.dto.DetectionResult;
 import com.academic.platform.ml.FeedbackMessages;
 import com.academic.platform.ml.ModelResourceLoader;
@@ -21,6 +22,7 @@ public class CodeDetectorService {
     private static final String INPUT_NAME = "code_input";
 
     private final ModelResourceLoader loader;
+    private final DetectionPolicy policy;
     private final String modelPath;
 
     private OrtEnvironment env;
@@ -30,8 +32,10 @@ public class CodeDetectorService {
 
     public CodeDetectorService(
             ModelResourceLoader loader,
+            DetectionPolicy policy,
             @Value("${ml.code.model-path}") String modelPath) {
         this.loader = loader;
+        this.policy = policy;
         this.modelPath = modelPath;
     }
 
@@ -78,7 +82,7 @@ public class CodeDetectorService {
                             .orElse(result.get(0))
                             .getValue();
                     double aiProb = extractAiProbability(probsValue);
-                    return FeedbackMessages.build(aiProb, "code");
+                    return FeedbackMessages.build(aiProb, "code", policy.decisionPercent("code"));
                 }
             }
         } catch (Throwable t) {

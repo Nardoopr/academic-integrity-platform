@@ -25,4 +25,8 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
                                    @Param("type") AssignmentType type,
                                    @Param("excludeAssignmentId") Long excludeAssignmentId,
                                    Pageable pageable);
+
+    // ── Data flywheel: размеченные преподавателем работы для дообучения ──
+    List<Submission> findByTeacherVerdictIsNotNull();
+    long countByTeacherVerdictIsNotNull();
 }

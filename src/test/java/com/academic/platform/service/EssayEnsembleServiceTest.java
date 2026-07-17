@@ -32,10 +32,13 @@ class EssayEnsembleServiceTest {
             depression, particularly among teenagers. In conclusion, while social media offers undeniable \
             benefits, users must approach it with caution and self-awareness in today's interconnected world.""";
 
+    private static final com.academic.platform.config.DetectionPolicy POLICY =
+            new com.academic.platform.config.DetectionPolicy(0.85, 0.75);
+
     @BeforeAll
     static void setUp() {
         ModelResourceLoader loader = new ModelResourceLoader(new DefaultResourceLoader());
-        bert = new EssayDetectorService(loader,
+        bert = new EssayDetectorService(loader, POLICY,
                 "classpath:models/essay_model.onnx", "classpath:models/essay_tokenizer");
         bert.init();
         ppl = new PerplexityDetectorService(loader,
@@ -43,7 +46,7 @@ class EssayEnsembleServiceTest {
         ppl.init();
         calibration = new EnsembleCalibration(loader, "classpath:models/essay_ensemble.json");
         calibration.init();
-        ensemble = new EssayEnsembleService(bert, ppl, calibration);
+        ensemble = new EssayEnsembleService(bert, ppl, calibration, POLICY);
     }
 
     @Test
@@ -67,7 +70,7 @@ class EssayEnsembleServiceTest {
         EnsembleCalibration noCal = new EnsembleCalibration(
                 new ModelResourceLoader(new DefaultResourceLoader()), "classpath:models/nope.json");
         noCal.init();
-        EssayEnsembleService fallback = new EssayEnsembleService(bert, ppl, noCal);
+        EssayEnsembleService fallback = new EssayEnsembleService(bert, ppl, noCal, POLICY);
 
         DetectionResult r = fallback.analyze(FORMAL_AI_TEXT);
         assertNotNull(r);

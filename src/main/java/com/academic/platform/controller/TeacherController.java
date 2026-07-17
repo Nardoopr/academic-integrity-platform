@@ -262,6 +262,7 @@ public class TeacherController {
         long lowAi = ais.stream().filter(p -> p < 40).count();
         long midAi = ais.size() - highAi - lowAi;
         long graded = subs.stream().filter(s -> s.getFinalScore() != null).count();
+        long labeled = subs.stream().filter(s -> s.getTeacherVerdict() != null).count();
 
         if ("high".equals(filter)) {
             subs = subs.stream().filter(s -> s.getAiWrittenPercent() != null && s.getAiWrittenPercent() >= 70).collect(Collectors.toList());
@@ -297,6 +298,7 @@ public class TeacherController {
         model.addAttribute("midAi", midAi);
         model.addAttribute("lowAi", lowAi);
         model.addAttribute("graded", graded);
+        model.addAttribute("labeledCount", labeled);
         model.addAttribute("sort", sort);
         model.addAttribute("filter", filter);
         return "teacher/submissions";
@@ -390,6 +392,42 @@ public class TeacherController {
                     submission.getAssignment().getId() + "/submissions";
         } catch (Exception e) {
             log.error("Ошибка оценивания: {}", e.getMessage());
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/teacher/dashboard";
+        }
+    }
+
+    /**
+     * Вердикт преподавателя — истинная метка для дообучения моделей (data flywheel).
+     * Не зависит от оценки: преподаватель может подтвердить или опровергнуть
+     * предсказание ИИ-детектора в любой момент.
+     */
+    @PostMapping("/submission/{id}/verdict")
+    @org.springframework.transaction.annotation.Transactional
+    public String recordVerdict(
+            @PathVariable Long id,
+            @RequestParam TeacherVerdict verdict,
+            @AuthenticationPrincipal UserDetails userDetails,
+            RedirectAttributes redirectAttributes) {
+        try {
+            User teacher = getCurrentUser(userDetails);
+            Submission submission = submissionRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("Работа не найдена"));
+
+            if (!submission.getAssignment().getTeacher().getId().equals(teacher.getId())) {
+                redirectAttributes.addFlashAttribute("error", "Вы не можете оценить эту работу");
+                return "redirect:/teacher/dashboard";
+            }
+
+            submission.setTeacherVerdict(verdict);
+            submission.setVerdictAt(LocalDateTime.now());
+            submissionRepository.save(submission);
+
+            redirectAttributes.addFlashAttribute("success", "Вердикт сохранён — он улучшит модель.");
+            return "redirect:/teacher/assignment/" +
+                    submission.getAssignment().getId() + "/submissions";
+        } catch (Exception e) {
+            log.error("Ошибка сохранения вердикта: {}", e.getMessage());
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/teacher/dashboard";
         }
