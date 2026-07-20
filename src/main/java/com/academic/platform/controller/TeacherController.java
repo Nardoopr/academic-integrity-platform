@@ -29,6 +29,12 @@ public class TeacherController {
     private final GroupRepository groupRepository;
     private final SubmissionRepository submissionRepository;
     private final SubjectRepository subjectRepository;
+    private final com.academic.platform.config.DetectionPolicy detectionPolicy;
+
+    /** Калиброванный порог «уверенно ИИ» для типа задания (UI и статистика едины с FeedbackMessages). */
+    private int highThreshold(AssignmentType type) {
+        return detectionPolicy.decisionPercent(type == AssignmentType.CODE ? "code" : "essay");
+    }
 
     private User getCurrentUser(UserDetails userDetails) {
         return userRepository.findByEmail(userDetails.getUsername())
@@ -79,7 +85,8 @@ public class TeacherController {
                     .filter(Objects::nonNull)
                     .collect(Collectors.toList());
             double aiAvg = ais.isEmpty() ? 0.0 : ais.stream().mapToInt(Integer::intValue).average().orElse(0);
-            long highAi = ais.stream().filter(p -> p >= 70).count();
+            int highThr = highThreshold(a.getType());
+            long highAi = ais.stream().filter(p -> p >= highThr).count();
             long lowAi = ais.stream().filter(p -> p < 40).count();
 
             stats.put("total", total);
@@ -88,6 +95,7 @@ public class TeacherController {
             stats.put("aiAvg", Math.round(aiAvg));
             stats.put("highAi", highAi);
             stats.put("lowAi", lowAi);
+            stats.put("highThr", highThr);
             stats.put("expired", a.getDeadline() != null && now.isAfter(a.getDeadline()));
             statsByAssignment.put(a.getId(), stats);
         }
@@ -158,7 +166,8 @@ public class TeacherController {
         long graded = allSubs.stream().filter(s -> s.getFinalScore() != null).count();
         long pending = allSubs.size() - graded;
         long highAi = allSubs.stream()
-                .filter(s -> s.getAiWrittenPercent() != null && s.getAiWrittenPercent() >= 70)
+                .filter(s -> s.getAiWrittenPercent() != null && s.getAssignment() != null
+                        && s.getAiWrittenPercent() >= highThreshold(s.getAssignment().getType()))
                 .count();
 
         Set<Long> groupIds = assignments.stream()
@@ -258,14 +267,15 @@ public class TeacherController {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
         double aiAvg = ais.isEmpty() ? 0 : ais.stream().mapToInt(Integer::intValue).average().orElse(0);
-        long highAi = ais.stream().filter(p -> p >= 70).count();
+        int highThr = highThreshold(assignment.getType());
+        long highAi = ais.stream().filter(p -> p >= highThr).count();
         long lowAi = ais.stream().filter(p -> p < 40).count();
         long midAi = ais.size() - highAi - lowAi;
         long graded = subs.stream().filter(s -> s.getFinalScore() != null).count();
         long labeled = subs.stream().filter(s -> s.getTeacherVerdict() != null).count();
 
         if ("high".equals(filter)) {
-            subs = subs.stream().filter(s -> s.getAiWrittenPercent() != null && s.getAiWrittenPercent() >= 70).collect(Collectors.toList());
+            subs = subs.stream().filter(s -> s.getAiWrittenPercent() != null && s.getAiWrittenPercent() >= highThr).collect(Collectors.toList());
         } else if ("low".equals(filter)) {
             subs = subs.stream().filter(s -> s.getAiWrittenPercent() != null && s.getAiWrittenPercent() < 40).collect(Collectors.toList());
         } else if ("ungraded".equals(filter)) {
@@ -297,6 +307,7 @@ public class TeacherController {
         model.addAttribute("highAi", highAi);
         model.addAttribute("midAi", midAi);
         model.addAttribute("lowAi", lowAi);
+        model.addAttribute("highThreshold", highThr);
         model.addAttribute("graded", graded);
         model.addAttribute("labeledCount", labeled);
         model.addAttribute("sort", sort);

@@ -75,7 +75,7 @@
             <dd class="col-sm-9" th:text="${submission.humanIndicators ?: '—'}">—</dd>
 
             <dt class="col-sm-3 text-muted">Рекомендация</dt>
-            <dd class="col-sm-9" th:text="${submission.aiRecommendation ?: '—'}">—</dd>
+            <dd class="col-sm-9 fw-semibold" th:text="${submission.aiRecommendation ?: '—'}">—</dd>
 
             <th:block th:if="${submission.styleConsistencyPercent != null}">
                 <dt class="col-sm-3 text-muted">Стиль vs прошлые работы</dt>
@@ -93,7 +93,7 @@
                     <strong class="small me-2"><i class="bi bi-highlighter me-1"></i>Посегментный анализ</strong>
                     <span class="text-muted small">Фрагменты окрашены по вероятности AI</span>
                 </div>
-                <div class="border rounded p-2 bg-light" style="max-height:320px;overflow-y:auto;font-size:0.9em;line-height:1.55;">
+                <div class="border rounded p-2 bg-light" style="max-height:320px;overflow-y:auto;font-size:0.95em;line-height:1.65;">
                     <span th:each="sp : ${spans}"
                           th:with="spPct=${@spansHelper.percent(sp.pAi)},
                                    spZone=${@spansHelper.zone(sp.pAi)}"
@@ -101,6 +101,17 @@
                           th:attr="title='P(AI) = ' + ${spPct} + '% · символы ' + ${sp.startChar} + '–' + ${sp.endChar}"
                           th:text="${sp.text}">chunk</span>
                 </div>
+                <script>
+                    // Bootstrap-тултипы вместо нативного title — работают и на тач
+                    if (!window.__spanTooltipsInit) {
+                        window.__spanTooltipsInit = true;
+                        document.addEventListener('DOMContentLoaded', function () {
+                            document.querySelectorAll('.span-chunk[title]').forEach(function (el) {
+                                try { new bootstrap.Tooltip(el); } catch (e) { /* bundle не загружен */ }
+                            });
+                        });
+                    }
+                </script>
             </div>
         </div>
 
