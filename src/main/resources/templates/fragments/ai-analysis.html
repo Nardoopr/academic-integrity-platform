@@ -30,7 +30,7 @@
             <span class="text-muted small">
                 Пороги: <span class="text-success fw-semibold">&lt;40%</span> человек ·
                 <span class="text-warning fw-semibold">40–85%</span> требует проверки ·
-                <span class="text-danger fw-semibold">≥85%</span> AI (~1% ложных срабатываний)
+                <span class="text-danger fw-semibold">≥85%</span> сильный сигнал ИИ, но не доказательство
             </span>
         </div>
 
@@ -124,7 +124,7 @@
                 <div class="card card-body small text-muted">
                     <p class="mb-1"><strong>Эссе — два независимых канала:</strong> стиль (fine-tuned DistilBERT, chunk-and-aggregate: окно 384, шаг 320) + статистика токенов (GPT-2, Fast-DetectGPT discrepancy и перплексия). Итог — калиброванная логистическая комбинация. Код: TF-IDF + LogReg. Всё — ONNX-инференс в JVM.</p>
                     <p class="mb-1"><strong>Данные обучения BERT:</strong> HC3, GPT-wiki-intro, DAIGT v2, RAID — ~62k балансированных текстов; perplexity-канал zero-shot (не обучается на датасете).</p>
-                    <p class="mb-1"><strong>Пороги:</strong> обвинительный вердикт только с 85% (Precision ≈ 0.99 на тесте); 40–60% — зона неопределённости.</p>
+                    <p class="mb-1"><strong>Пороги:</strong> обвинительный вердикт только с 85%; 40–60% — зона неопределённости.</p>
                     <p class="mb-0"><em>Детекция — вспомогательный сигнал; окончательное решение принимает преподаватель.</em></p>
                 </div>
             </div>

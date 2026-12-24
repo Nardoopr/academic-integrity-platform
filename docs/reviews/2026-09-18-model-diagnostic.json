@@ -1,0 +1,88 @@
+{
+  "seed": 20260918,
+  "note": "Diagnostic subsamples, not independent external validation",
+  "acceptance": {
+    "GPT_STUDENT": {
+      "bert": 0.999987006187439,
+      "ensemble": 0.955021214976
+    },
+    "GPT_HUMANIZED": {
+      "bert": 0.9994902610778809,
+      "ensemble": 0.8220036873734465
+    },
+    "HUMAN_STUDENT": {
+      "bert": 0.999976396560669,
+      "ensemble": 0.9409032266013461
+    },
+    "GPT_PARAPHRASED": {
+      "bert": 0.9999829530715942,
+      "ensemble": 0.897868164734752
+    }
+  },
+  "splits": {
+    "test": {
+      "threshold_0.5": {
+        "n": 100,
+        "tp": 49,
+        "fp": 6,
+        "tn": 44,
+        "fn": 1,
+        "fpr": 0.12,
+        "recall": 0.98,
+        "precision": 0.8909090909090909
+      },
+      "threshold_0.85": {
+        "n": 100,
+        "tp": 47,
+        "fp": 4,
+        "tn": 46,
+        "fn": 3,
+        "fpr": 0.08,
+        "recall": 0.94,
+        "precision": 0.9215686274509803
+      },
+      "production_rounded_85": {
+        "n": 100,
+        "tp": 47,
+        "fp": 4,
+        "tn": 46,
+        "fn": 3,
+        "fpr": 0.08,
+        "recall": 0.94,
+        "precision": 0.9215686274509803
+      }
+    },
+    "test_adversarial": {
+      "threshold_0.5": {
+        "n": 100,
+        "tp": 48,
+        "fp": 3,
+        "tn": 47,
+        "fn": 2,
+        "fpr": 0.06,
+        "recall": 0.96,
+        "precision": 0.9411764705882353
+      },
+      "threshold_0.85": {
+        "n": 100,
+        "tp": 40,
+        "fp": 2,
+        "tn": 48,
+        "fn": 10,
+        "fpr": 0.04,
+        "recall": 0.8,
+        "precision": 0.9523809523809523
+      },
+      "production_rounded_85": {
+        "n": 100,
+        "tp": 40,
+        "fp": 2,
+        "tn": 48,
+        "fn": 10,
+        "fpr": 0.04,
+        "recall": 0.8,
+        "precision": 0.9523809523809523
+      }
+    }
+  }
+}
