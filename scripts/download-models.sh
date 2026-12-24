@@ -11,7 +11,11 @@ mkdir -p "$DEST"
 cd "$DEST"
 for f in "${FILES[@]}"; do
   echo "Downloading $f"
-  curl -fL --retry 3 -o "$f" "$BASE/$f"
+  curl -fL --retry 3 -o "$f" "$BASE/$f" || {
+    rm -f "$f"
+    echo "Could not download $f from release $TAG. The app still runs without models, with detection off." >&2
+    exit 1
+  }
 done
 
 if command -v sha256sum >/dev/null; then SHA=(sha256sum -c -); else SHA=(shasum -a 256 -c -); fi

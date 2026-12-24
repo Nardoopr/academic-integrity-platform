@@ -34,8 +34,3 @@ jobs:
           cache: maven
       # ONNX models are not in git, so tests that need them skip themselves here.
       - run: mvn -B -ntp verify
-      - uses: actions/upload-artifact@v4
-        with:
-          name: platform-jar
-          path: target/platform-*.jar
-          retention-days: 14
