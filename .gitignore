@@ -41,7 +41,6 @@ __pycache__/
 ml/runs/
 ml/data/raw/
 ml/data/processed/
-ml/eval/results/
 
 # ONNX артефакты (могут быть большие) — не версионируем
 src/main/resources/models/*.onnx
